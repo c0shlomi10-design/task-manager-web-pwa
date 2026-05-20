@@ -1,0 +1,191 @@
+import {
+  Box,
+  Card,
+  CardContent,
+  Chip,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+  alpha,
+} from '@mui/material';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
+import StarOutlineRoundedIcon from '@mui/icons-material/StarOutlineRounded';
+import UndoRoundedIcon from '@mui/icons-material/UndoRounded';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import { URGENCY } from '@/theme';
+import { URGENCY_LABELS_HE } from '@/constants/urgency';
+import type { Task } from '@/types';
+
+interface Props {
+  task: Task;
+  isSubtask?: boolean;
+  onToggleDone: (task: Task) => void;
+  onToggleToday: (task: Task) => void;
+  onDelete: (task: Task) => void;
+}
+
+export const TaskCard = ({
+  task,
+  isSubtask,
+  onToggleDone,
+  onToggleToday,
+  onDelete,
+}: Props) => {
+  const color = URGENCY[task.urgency];
+  const done = task.status === 'done';
+
+  return (
+    <Card
+      sx={{
+        // RTL: the "leading" border is on the right
+        borderRight: `4px solid ${color}`,
+        ml: isSubtask ? { xs: 3, sm: 4 } : 0,
+        opacity: done ? 0.72 : 1,
+        transition: 'opacity 0.2s ease',
+      }}
+    >
+      <CardContent sx={{ p: { xs: 1.75, sm: 2.25 }, '&:last-child': { pb: { xs: 1.75, sm: 2.25 } } }}>
+        <Stack direction="row" spacing={1.5} alignItems="flex-start">
+          {/* Done toggle */}
+          <Tooltip title={done ? 'החזר לפעיל' : 'סמן כבוצע'}>
+            <IconButton
+              onClick={() => onToggleDone(task)}
+              size="small"
+              sx={{
+                mt: 0.25,
+                width: 30,
+                height: 30,
+                border: `2px solid ${done ? color : alpha(color, 0.35)}`,
+                backgroundColor: done ? color : 'transparent',
+                color: done ? '#fff' : color,
+                '&:hover': {
+                  backgroundColor: done ? color : alpha(color, 0.12),
+                },
+                flexShrink: 0,
+              }}
+            >
+              {done ? (
+                <CheckRoundedIcon sx={{ fontSize: 18 }} />
+              ) : (
+                <Box sx={{ width: 14, height: 14 }} />
+              )}
+            </IconButton>
+          </Tooltip>
+
+          {/* Content */}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              variant="subtitle1"
+              sx={{
+                fontWeight: 600,
+                textDecoration: done ? 'line-through' : 'none',
+                color: done ? 'text.secondary' : 'text.primary',
+                wordBreak: 'break-word',
+                lineHeight: 1.35,
+              }}
+            >
+              {task.title}
+            </Typography>
+
+            {task.description && (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  mt: 0.5,
+                  wordBreak: 'break-word',
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {task.description}
+              </Typography>
+            )}
+
+            <Stack
+              direction="row"
+              spacing={0.75}
+              sx={{ mt: 1.25, flexWrap: 'wrap', gap: 0.75 }}
+            >
+              <Chip
+                label={URGENCY_LABELS_HE[task.urgency]}
+                size="small"
+                sx={{
+                  backgroundColor: alpha(color, 0.15),
+                  color,
+                  fontWeight: 600,
+                  height: 24,
+                }}
+              />
+              {task.project && (
+                <Chip
+                  label={task.project}
+                  size="small"
+                  variant="outlined"
+                  sx={{ height: 24 }}
+                />
+              )}
+              {task.isToday && (
+                <Chip
+                  icon={<StarRoundedIcon sx={{ fontSize: 14 }} />}
+                  label="להיום"
+                  size="small"
+                  sx={{
+                    backgroundColor: alpha('#f59e0b', 0.15),
+                    color: '#b45309',
+                    fontWeight: 600,
+                    height: 24,
+                    '& .MuiChip-icon': { color: '#f59e0b', mr: 0.3, ml: 0 },
+                  }}
+                />
+              )}
+            </Stack>
+          </Box>
+
+          {/* Actions */}
+          <Stack direction="row" spacing={0.25} sx={{ flexShrink: 0 }}>
+            <Tooltip title={task.isToday ? 'הסר מהיום' : 'סמן להיום'}>
+              <IconButton
+                size="small"
+                onClick={() => onToggleToday(task)}
+                sx={{ color: task.isToday ? '#f59e0b' : 'text.secondary' }}
+              >
+                {task.isToday ? (
+                  <StarRoundedIcon fontSize="small" />
+                ) : (
+                  <StarOutlineRoundedIcon fontSize="small" />
+                )}
+              </IconButton>
+            </Tooltip>
+
+            {done && (
+              <Tooltip title="החזר לפעיל">
+                <IconButton
+                  size="small"
+                  onClick={() => onToggleDone(task)}
+                  sx={{ color: 'text.secondary' }}
+                >
+                  <UndoRoundedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+
+            <Tooltip title="מחק">
+              <IconButton
+                size="small"
+                onClick={() => onDelete(task)}
+                sx={{
+                  color: 'text.secondary',
+                  '&:hover': { color: 'error.main' },
+                }}
+              >
+                <DeleteOutlineRoundedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        </Stack>
+      </CardContent>
+    </Card>
+  );
+};
