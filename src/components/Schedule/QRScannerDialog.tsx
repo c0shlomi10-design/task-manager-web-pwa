@@ -97,6 +97,7 @@ const FILE_SCANNER_ELEMENT_ID = 'qr-file-scanner-region';
 
 export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const hasDecodedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -145,7 +146,10 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      hasDecodedRef.current = false;
+      return;
+    }
 
     let cancelled = false;
     setError(null);
@@ -183,9 +187,13 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 240, height: 240 } },
           (decodedText: string) => {
+            if (hasDecodedRef.current) return;
+            hasDecodedRef.current = true;
+
             const parsed = parseServiceCallQR(decodedText);
             if (!parsed) {
               setError('לא נמצא מספר קריאה בקוד שנסרק');
+              hasDecodedRef.current = false;
               return;
             }
             // Stop the scanner before invoking the callback to release the camera.
@@ -195,6 +203,12 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
                 /* already stopped */
               })
               .finally(() => {
+                scannerRef.current = null; // Clean up ref so cleanup function doesn't stop it again
+                try {
+                  scanner.clear();
+                } catch {
+                  /* ignore */
+                }
                 onDecoded(parsed);
               });
           },
@@ -206,6 +220,7 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
           await scanner.stop().catch(() => {});
         }
       } catch (err) {
+        scannerRef.current = null;
         let msg = 'לא ניתן לפתוח מצלמה';
         if (err instanceof Error) {
           if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
