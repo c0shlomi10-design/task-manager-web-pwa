@@ -5,6 +5,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { Snackbar, Alert } from '@mui/material';
 import { LoginScreen } from '@/components/Login/LoginScreen';
 import { TasksScreen } from '@/components/Tasks/TasksScreen';
+import { SchedulePage } from '@/components/Schedule/SchedulePage';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { useAuthStore } from '@/store/authStore';
 import { useThemeMode } from '@/hooks/useThemeMode';
@@ -61,6 +62,14 @@ export const App = () => {
           element={
             <ProtectedRoute>
               <TasksScreen themeMode={mode} onToggleTheme={toggle} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/schedule"
+          element={
+            <ProtectedRoute>
+              <SchedulePage themeMode={mode} onToggleTheme={toggle} />
             </ProtectedRoute>
           }
         />

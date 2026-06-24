@@ -17,7 +17,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { useTasksStore } from '@/store/tasksStore';
 import { useColdStartHint } from '@/hooks/useColdStartHint';
+import { useReminderEngine } from '@/hooks/useReminderEngine';
 import { AppHeader } from '@/components/Layout/AppHeader';
+import { AppNav } from '@/components/Layout/AppNav';
 import { StatCard } from './StatCard';
 import { FilterChips } from './FilterChips';
 import { TaskCard } from './TaskCard';
@@ -53,8 +55,18 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
     reset,
   } = useTasksStore();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [snack, setSnack] = useState<string | null>(null);
   const coldHint = useColdStartHint(loading && tasks.length === 0, 3000);
+
+  // Reminder engine — mounted here once; ticks every minute against the store.
+  const {
+    fired,
+    clearFired,
+    shouldAskPermission,
+    requestPermission,
+    dismissPermissionPrompt,
+  } = useReminderEngine();
 
   useEffect(() => {
     initFromCache();
@@ -146,6 +158,16 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
     }
   };
 
+  const handleEdit = (task: Task) => {
+    setEditingTask(task);
+    setDialogOpen(true);
+  };
+
+  const handleDialogClose = () => {
+    setDialogOpen(false);
+    setEditingTask(null);
+  };
+
   const handleLogout = async () => {
     await logout();
     reset();
@@ -168,6 +190,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
         onRefresh={handleRefresh}
         refreshing={refreshing || loading}
       />
+      <AppNav />
 
       <Container maxWidth="md" sx={{ py: 3, px: { xs: 2, sm: 3 } }}>
         {/* Stats */}
@@ -269,6 +292,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
                   onToggleDone={handleToggleDone}
                   onToggleToday={handleToggleToday}
                   onDelete={handleDelete}
+                  onEdit={handleEdit}
                 />
                 {subtasksOf(task.id).map((sub) => (
                   <Box key={sub.id} sx={{ mt: 1 }}>
@@ -278,6 +302,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
                       onToggleDone={handleToggleDone}
                       onToggleToday={handleToggleToday}
                       onDelete={handleDelete}
+                      onEdit={handleEdit}
                     />
                   </Box>
                 ))}
@@ -294,7 +319,10 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
           (Hebrew users typically expect actions on the left in RTL layouts) */}
       <Fab
         color="primary"
-        onClick={() => setDialogOpen(true)}
+        onClick={() => {
+          setEditingTask(null);
+          setDialogOpen(true);
+        }}
         sx={{
           position: 'fixed',
           bottom: { xs: 20, sm: 28 },
@@ -310,11 +338,17 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
 
       <AddTaskDialog
         open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
+        onClose={handleDialogClose}
         allTasks={tasks}
+        editingTask={editingTask}
         onSubmit={async (body) => {
-          await addTask(body);
-          setSnack('המשימה נוספה');
+          if (editingTask) {
+            await updateTaskById(editingTask.id, body);
+            setSnack('המשימה עודכנה');
+          } else {
+            await addTask(body);
+            setSnack('המשימה נוספה');
+          }
         }}
       />
 
@@ -331,6 +365,71 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
           sx={{ borderRadius: 2 }}
         >
           {snack}
+        </Alert>
+      </Snackbar>
+
+      {/* Browser notification permission prompt — shown once per session. */}
+      <Snackbar
+        open={shouldAskPermission}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert
+          severity="info"
+          variant="filled"
+          sx={{ borderRadius: 2 }}
+          action={
+            <>
+              <Box
+                component="button"
+                onClick={requestPermission}
+                sx={{
+                  border: 0,
+                  bgcolor: 'transparent',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontWeight: 700,
+                  px: 1,
+                }}
+              >
+                אפשר
+              </Box>
+              <Box
+                component="button"
+                onClick={dismissPermissionPrompt}
+                sx={{
+                  border: 0,
+                  bgcolor: 'transparent',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  px: 1,
+                }}
+              >
+                לא עכשיו
+              </Box>
+            </>
+          }
+        >
+          לאפשר התראות?
+        </Alert>
+      </Snackbar>
+
+      {/* In-app reminder banner — fires whenever the engine matches a task. */}
+      <Snackbar
+        open={Boolean(fired)}
+        autoHideDuration={8000}
+        onClose={clearFired}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert
+          severity="warning"
+          variant="filled"
+          onClose={clearFired}
+          sx={{ borderRadius: 2 }}
+        >
+          🔔 {fired?.title}
+          {fired?.project ? ` · ${fired.project}` : ''}
         </Alert>
       </Snackbar>
     </Box>

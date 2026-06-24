@@ -1,6 +1,13 @@
 import { apiClient } from './client';
 import { extractApiError } from './errors';
-import type { ApiEnvelope, Task, TaskCreate, TaskUpdate } from '@/types';
+import type {
+  ApiEnvelope,
+  Reminder,
+  ReminderSummary,
+  Task,
+  TaskCreate,
+  TaskUpdate,
+} from '@/types';
 
 const unwrap = <T>(envelope: ApiEnvelope<T>): T => {
   if (!envelope.success || envelope.data === null) {
@@ -22,6 +29,7 @@ const normalizeTask = (raw: Partial<Task> & { id: string }): Task => ({
   ownerId: raw.ownerId,
   createdAt: raw.createdAt,
   completedAt: raw.completedAt ?? null,
+  reminder: raw.reminder ?? null,
 });
 
 export const listTasks = async (): Promise<Task[]> => {
@@ -67,6 +75,35 @@ export const deleteTask = async (id: string): Promise<string> => {
       `/tasks/${id}`,
     );
     return unwrap(res.data).id;
+  } catch (err) {
+    throw extractApiError(err);
+  }
+};
+
+// ============================================
+// Reminders
+// ============================================
+export const updateReminder = async (
+  id: string,
+  body: Reminder,
+): Promise<Task> => {
+  try {
+    const res = await apiClient.put<ApiEnvelope<Task>>(
+      `/tasks/${id}/reminder`,
+      body,
+    );
+    return normalizeTask(unwrap(res.data));
+  } catch (err) {
+    throw extractApiError(err);
+  }
+};
+
+export const listTodayReminders = async (): Promise<ReminderSummary[]> => {
+  try {
+    const res = await apiClient.get<ApiEnvelope<ReminderSummary[]>>(
+      '/reminders/today',
+    );
+    return unwrap(res.data);
   } catch (err) {
     throw extractApiError(err);
   }

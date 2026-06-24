@@ -3,7 +3,11 @@
 אפליקציית ווב מתקדמת (Progressive Web App) לניהול משימות בעברית.
 זהו הקליינט השלישי לאותו backend (לצד אפליקציית שולחן ב‑PyQt5 ואפליקציית אנדרואיד ב‑Compose).
 
-**Stack:** React 18 · TypeScript (strict) · Vite 5 · Material‑UI v6 (RTL) · Zustand · Axios · vite‑plugin‑pwa
+**Stack:** React 18 · TypeScript (strict) · Vite 5 · Material‑UI v6 (RTL) · Zustand · Axios · vite‑plugin‑pwa · @dnd-kit · html5-qrcode
+
+**Drag & Drop:** מבוסס על [@dnd-kit](https://dndkit.com/) ולא על react-beautiful-dnd (שאינו מתוחזק יותר). dnd-kit תומך ב-touch + keyboard + accessibility מהקופסה ומתאים יותר ל-RTL.
+
+**התראות / Reminders:** ההתראות מבוססות `new Notification(...)` מתוך הלשונית. הן יופעלו רק כשהאפליקציה פתוחה בדפדפן. push-notifications ברקע (לשונית סגורה / מסך נעול) דורש FCM + VAPID + service-worker push handler — לא יושם כאן בכוונה כדי לשמור על פשטות.
 
 ---
 

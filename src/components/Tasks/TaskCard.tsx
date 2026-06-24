@@ -14,6 +14,8 @@ import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import StarOutlineRoundedIcon from '@mui/icons-material/StarOutlineRounded';
 import UndoRoundedIcon from '@mui/icons-material/UndoRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import { URGENCY } from '@/theme';
 import { URGENCY_LABELS_HE } from '@/constants/urgency';
 import type { Task } from '@/types';
@@ -24,6 +26,7 @@ interface Props {
   onToggleDone: (task: Task) => void;
   onToggleToday: (task: Task) => void;
   onDelete: (task: Task) => void;
+  onEdit: (task: Task) => void;
 }
 
 export const TaskCard = ({
@@ -32,6 +35,7 @@ export const TaskCard = ({
   onToggleDone,
   onToggleToday,
   onDelete,
+  onEdit,
 }: Props) => {
   const color = URGENCY[task.urgency];
   const done = task.status === 'done';
@@ -140,6 +144,32 @@ export const TaskCard = ({
                   }}
                 />
               )}
+              {task.reminder?.enabled && task.reminder.time && (
+                <Tooltip
+                  title={
+                    task.reminder.repeatDaily
+                      ? `התראה ב-${task.reminder.time} · חוזר כל יום`
+                      : `התראה ב-${task.reminder.time}`
+                  }
+                >
+                  <Chip
+                    icon={
+                      <NotificationsActiveOutlinedIcon
+                        sx={{ fontSize: 14 }}
+                      />
+                    }
+                    label={task.reminder.time}
+                    size="small"
+                    sx={{
+                      backgroundColor: alpha('#6366f1', 0.12),
+                      color: '#4f46e5',
+                      fontWeight: 600,
+                      height: 24,
+                      '& .MuiChip-icon': { color: '#6366f1', mr: 0.3, ml: 0 },
+                    }}
+                  />
+                </Tooltip>
+              )}
             </Stack>
           </Box>
 
@@ -170,6 +200,19 @@ export const TaskCard = ({
                 </IconButton>
               </Tooltip>
             )}
+
+            <Tooltip title="ערוך">
+              <IconButton
+                size="small"
+                onClick={() => onEdit(task)}
+                sx={{
+                  color: 'text.secondary',
+                  '&:hover': { color: 'primary.main' },
+                }}
+              >
+                <EditOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
 
             <Tooltip title="מחק">
               <IconButton

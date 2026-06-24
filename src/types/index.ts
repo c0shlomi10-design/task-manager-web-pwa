@@ -11,6 +11,13 @@ export interface User {
   last_login_at?: string | null;
 }
 
+export interface Reminder {
+  enabled: boolean;
+  time?: string | null;        // "HH:MM" 24h
+  repeatDaily: boolean;
+  lastNotified?: string | null; // ISO datetime stamped client-side after a notification fires
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -23,6 +30,7 @@ export interface Task {
   ownerId?: string;
   createdAt?: string;
   completedAt?: string | null;
+  reminder?: Reminder | null;
 }
 
 export interface ApiEnvelope<T> {
@@ -55,6 +63,7 @@ export interface TaskCreate {
   urgency: Urgency;
   isToday: boolean;
   parentId?: string | null;
+  reminder?: Reminder;
 }
 
 export interface TaskUpdate {
@@ -65,4 +74,48 @@ export interface TaskUpdate {
   isToday?: boolean;
   status?: Status;
   parentId?: string | null;
+  reminder?: Reminder;
 }
+
+export interface ReminderSummary {
+  taskId: string;
+  title: string;
+  time: string;
+  enabled: boolean;
+  repeatDaily: boolean;
+  lastNotified?: string | null;
+}
+
+// ============================================
+// Service Calls (Daily Schedule)
+// ============================================
+export type ServiceCallStatus = 'פתוח' | 'בוצע';
+
+export interface ServiceCall {
+  id: string;
+  serviceCallId: number;
+  customer: string;
+  address: string;
+  phone: string;
+  scheduledTime?: string | null;
+  notes?: string;
+  status: ServiceCallStatus;
+  order: number;
+  createdAt?: string;
+  completedAt?: string | null;
+  ownerId?: string;
+}
+
+export interface ServiceCallCreate {
+  serviceCallId: number;
+  customer: string;
+  address: string;
+  phone: string;
+  scheduledTime?: string | null;
+  notes?: string;
+}
+
+export type ServiceCallUpdate = Partial<Omit<ServiceCallCreate, 'serviceCallId'>> & {
+  status?: ServiceCallStatus;
+  order?: number;
+};
