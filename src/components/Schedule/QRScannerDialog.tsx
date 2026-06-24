@@ -6,11 +6,13 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   IconButton,
   Stack,
   Typography,
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import PhotoLibraryRoundedIcon from '@mui/icons-material/PhotoLibraryRounded';
 import { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 
@@ -91,11 +93,56 @@ interface Props {
 }
 
 const SCANNER_ELEMENT_ID = 'qr-scanner-region';
+const FILE_SCANNER_ELEMENT_ID = 'qr-file-scanner-region';
 
 export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [scanningFile, setScanningFile] = useState(false);
+
+  /**
+   * Scan a QR from an uploaded image file. Doesn't need camera permission —
+   * works on any device. Uses html5-qrcode's `scanFile` which decodes the
+   * first QR found in the image.
+   */
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // Reset the input so the same file can be picked again after an error.
+    if (e.target) e.target.value = '';
+    if (!file) return;
+
+    setError(null);
+    setScanningFile(true);
+    let fileScanner: Html5Qrcode | null = null;
+    try {
+      // scanFile() needs its own (hidden) Html5Qrcode instance.
+      fileScanner = new Html5Qrcode(FILE_SCANNER_ELEMENT_ID, { verbose: false });
+      const text = await fileScanner.scanFile(file, /* showImage */ false);
+      const parsed = parseServiceCallQR(text);
+      if (!parsed) {
+        setError('לא נמצא מספר קריאה בתמונה');
+        return;
+      }
+      onDecoded(parsed);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err ?? '');
+      setError(
+        msg
+          ? `לא הצלחתי לקרוא QR מהתמונה: ${msg}`
+          : 'לא הצלחתי לקרוא QR מהתמונה. ודא שהתמונה חדה ושה-QR מלא בה.',
+      );
+    } finally {
+      setScanningFile(false);
+      // No need to await; scanFile already finished.
+      try {
+        fileScanner?.clear();
+      } catch {
+        /* ignore */
+      }
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -210,6 +257,34 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
           {starting && (
             <Alert severity="info">פותח מצלמה...</Alert>
           )}
+
+          {/* Fallback: upload a photo of the QR (no camera permission needed) */}
+          <Divider sx={{ my: 0.5 }}>
+            <Typography variant="caption" color="text.secondary">
+              או
+            </Typography>
+          </Divider>
+
+          <Button
+            variant="outlined"
+            startIcon={<PhotoLibraryRoundedIcon />}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={scanningFile}
+            fullWidth
+          >
+            {scanningFile ? 'סורק תמונה...' : 'העלה תמונה של QR'}
+          </Button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={handleFileChange}
+          />
+
+          {/* Hidden region used by html5-qrcode for file-based scans */}
+          <Box id={FILE_SCANNER_ELEMENT_ID} sx={{ display: 'none' }} />
 
           {error && <Alert severity="error">{error}</Alert>}
         </Stack>
