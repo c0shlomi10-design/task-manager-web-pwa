@@ -152,6 +152,15 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
     setStarting(true);
 
     const start = async () => {
+      // Check if secure context or camera APIs are available
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setError(
+          'גישה למצלמה דורשת חיבור מאובטח (HTTPS) או עבודה מ-localhost. בדפדפנים בנייד, חיבורי HTTP רגילים חוסמים גישה למצלמה.'
+        );
+        setStarting(false);
+        return;
+      }
+
       try {
         const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID);
         scannerRef.current = scanner;
@@ -182,11 +191,17 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
           await scanner.stop().catch(() => {});
         }
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? `לא ניתן לפתוח מצלמה: ${err.message}`
-            : 'לא ניתן לפתוח מצלמה',
-        );
+        let msg = 'לא ניתן לפתוח מצלמה';
+        if (err instanceof Error) {
+          if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+            msg = 'גישה למצלמה נדחתה. יש לאשר הרשאת מצלמה בהגדרות הדפדפן עבור אתר זה.';
+          } else {
+            msg = `לא ניתן לפתוח מצלמה: ${err.message}`;
+          }
+        } else if (typeof err === 'string') {
+          msg = `לא ניתן לפתוח מצלמה: ${err}`;
+        }
+        setError(msg);
       } finally {
         setStarting(false);
       }
