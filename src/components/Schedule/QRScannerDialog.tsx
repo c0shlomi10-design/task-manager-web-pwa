@@ -161,6 +161,21 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
         return;
       }
 
+      // Wait up to 15 attempts (450ms) for the element to mount in the DOM (accounts for Dialog animations/transitions)
+      let element = document.getElementById(SCANNER_ELEMENT_ID);
+      let attempts = 0;
+      while (!element && attempts < 15) {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        element = document.getElementById(SCANNER_ELEMENT_ID);
+        attempts++;
+      }
+
+      if (!element) {
+        setError('שגיאה: אלמנט המצלמה לא נמצא בדף.');
+        setStarting(false);
+        return;
+      }
+
       try {
         const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID);
         scannerRef.current = scanner;
