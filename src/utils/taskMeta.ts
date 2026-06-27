@@ -3,28 +3,33 @@ export interface TaskScheduleMeta {
   daysOfWeek?: number[] | null; // 0-6 (0=Sunday, 1=Monday, etc.)
 }
 
+// מזהה כל בלוק [meta:{...}] (גם מספר בלוקים, גם בלי \n\n לפניו).
+// non-greedy על אובייקט ה-JSON; arrays משתמשים ב-[] ולא ב-{} אז ה-} הראשון סוגר.
+const META_RE = /\s*\[meta:(\{.*?\})\]/gs;
+
 export function splitDescriptionAndMeta(desc: string | undefined): {
   description: string;
   meta: TaskScheduleMeta | null;
 } {
   if (!desc) return { description: '', meta: null };
-  // ה-\n\n אופציונלי: משימה ללא תיאור שומרת [meta:...] ללא תחילית
-  const metaRegex = /(?:\n\n)?\[meta:(.*)\]\s*$/s;
-  const match = desc.match(metaRegex);
-  if (match) {
+  const matches = [...desc.matchAll(META_RE)];
+  let meta: TaskScheduleMeta | null = null;
+  // משתמשים ב-meta האחרון התקין (העדכון האחרון)
+  for (let i = matches.length - 1; i >= 0; i--) {
     try {
-      const meta = JSON.parse(match[1]);
-      const cleanDescription = desc.replace(metaRegex, '');
-      return { description: cleanDescription, meta };
+      meta = JSON.parse(matches[i][1]);
+      break;
     } catch {
-      // ignore
+      // ignore malformed block
     }
   }
-  return { description: desc, meta: null };
+  const description = desc.replace(META_RE, '').trim();
+  return { description, meta };
 }
 
 export function embedMetaInDescription(desc: string | undefined, meta: TaskScheduleMeta | null): string {
-  const baseDesc = desc?.trim() ?? '';
+  // מסירים meta קיים תחילה כדי שלא יצטברו כפילויות בעריכה חוזרת
+  const baseDesc = (desc ?? '').replace(META_RE, '').trim();
   if (!meta || (!meta.date && !meta.daysOfWeek?.length)) {
     return baseDesc;
   }
