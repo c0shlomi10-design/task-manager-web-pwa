@@ -24,9 +24,11 @@ import { StatCard } from './StatCard';
 import { FilterChips } from './FilterChips';
 import { TaskCard } from './TaskCard';
 import { AddTaskDialog } from './AddTaskDialog';
+import { VoiceTaskButton } from './VoiceTaskInput';
 import { EmptyState } from '@/components/common/EmptyState';
 import { URGENCY } from '@/theme';
 import { urgencyRank } from '@/constants/urgency';
+import { PROJECTS } from '@/constants/projects';
 import type { FilterType, Task, ThemeMode } from '@/types';
 
 interface Props {
@@ -312,29 +314,55 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
         )}
 
         {/* spacer for FAB */}
-        <Box sx={{ height: 96 }} />
+        <Box sx={{ height: { xs: 144, sm: 96 } }} />
       </Container>
 
-      {/* FAB - RTL: place on the LEFT visually for thumb reach with right hand
+      {/* Floating Action Buttons container (voice button + add task FAB)
+          RTL: place on the LEFT visually for thumb reach with right hand
           (Hebrew users typically expect actions on the left in RTL layouts) */}
-      <Fab
-        color="primary"
-        onClick={() => {
-          setEditingTask(null);
-          setDialogOpen(true);
-        }}
+      <Stack
+        direction="row"
+        spacing={1.5}
+        alignItems="center"
         sx={{
           position: 'fixed',
-          bottom: { xs: 20, sm: 28 },
+          bottom: { xs: 76, sm: 28 }, // Elevated bottom position to float above BottomNavigation bar on mobile
           left: { xs: 20, sm: 28 },
-          width: 60,
-          height: 60,
-          boxShadow: '0 10px 30px -8px rgba(99,102,241,0.6)',
+          zIndex: (t) => t.zIndex.speedDial,
         }}
-        aria-label="הוסף משימה"
       >
-        <AddRoundedIcon sx={{ fontSize: 30 }} />
-      </Fab>
+        <VoiceTaskButton
+          onAdd={async (parsed) => {
+            try {
+              await addTask({
+                title: parsed.title,
+                urgency: parsed.urgency,
+                project: parsed.project ?? undefined,
+                isToday: parsed.isToday,
+              });
+              setSnack('המשימה נוספה מהקלטה');
+            } catch (err) {
+              setSnack(err instanceof Error ? err.message : 'שגיאה בהוספת משימה קולית');
+            }
+          }}
+          projects={PROJECTS}
+        />
+        <Fab
+          color="primary"
+          onClick={() => {
+            setEditingTask(null);
+            setDialogOpen(true);
+          }}
+          sx={{
+            width: 60,
+            height: 60,
+            boxShadow: '0 10px 30px -8px rgba(99,102,241,0.6)',
+          }}
+          aria-label="הוסף משימה"
+        >
+          <AddRoundedIcon sx={{ fontSize: 30 }} />
+        </Fab>
+      </Stack>
 
       <AddTaskDialog
         open={dialogOpen}
