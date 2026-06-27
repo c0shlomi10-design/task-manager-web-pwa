@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTasksStore } from '@/store/tasksStore';
 import { updateReminder } from '@/api/tasks';
 import type { Task } from '@/types';
+import { splitDescriptionAndMeta } from '@/utils/taskMeta';
 
 /**
  * Local in-page reminder engine.
@@ -118,15 +119,28 @@ export const useReminderEngine = (): UseReminderEngineResult => {
         if (r.time !== nowHHMM) return;
         if (task.status === 'done') return;
 
+        const { meta } = splitDescriptionAndMeta(task.description);
+        const currentDt = new Date();
+        const todayDayOfWeek = currentDt.getDay(); // 0 is Sunday, 1 is Monday...
+
+        if (meta) {
+          if (meta.date) {
+            if (meta.date !== today) return;
+          } else if (meta.daysOfWeek && meta.daysOfWeek.length > 0) {
+            if (!meta.daysOfWeek.includes(todayDayOfWeek)) return;
+          }
+        }
+
         const dedupeKey = `${task.id}@${today}@${nowHHMM}`;
         if (firedKeysRef.current.has(dedupeKey)) return;
 
-        // Already notified today? Skip unless repeatDaily.
+        // Already notified today? Skip unless repeating.
+        const isRepeating = r.repeatDaily || (meta?.daysOfWeek && meta.daysOfWeek.length > 0);
         if (
           r.lastNotified &&
           typeof r.lastNotified === 'string' &&
           r.lastNotified.startsWith(today) &&
-          !r.repeatDaily
+          !isRepeating
         ) {
           firedKeysRef.current.add(dedupeKey);
           return;
@@ -151,13 +165,13 @@ export const useReminderEngine = (): UseReminderEngineResult => {
         }
 
         // Surface an in-app snackbar via state.
-        const now = isoNow();
+        const firedTimeStr = isoNow();
         setFired({
           taskId: task.id,
           title: task.title,
           project: task.project,
           time: r.time,
-          firedAt: now,
+          firedAt: firedTimeStr,
         });
 
         // Persist lastNotified back to the server (fire-and-forget).
@@ -165,7 +179,7 @@ export const useReminderEngine = (): UseReminderEngineResult => {
           enabled: r.enabled,
           time: r.time,
           repeatDaily: r.repeatDaily,
-          lastNotified: now,
+          lastNotified: firedTimeStr,
         };
         void updateReminder(task.id, nextReminder).catch(() => {
           // ignore — the local dedupe key prevents a duplicate this minute

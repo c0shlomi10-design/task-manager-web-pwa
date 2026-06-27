@@ -2,10 +2,15 @@ import { createTheme, type Theme, alpha } from '@mui/material/styles';
 import type { ThemeMode } from '@/types';
 
 export const URGENCY = {
-  urgent: '#ef4444',
-  medium: '#f59e0b',
-  low: '#10b981',
+  urgent: '#E5564E',
+  medium: '#D99A3A',
+  low: '#4CB38A',
 } as const;
+
+// גרדיאנט המבטא של "פוקוס היום" — נקודת שליטה אחת
+export const ACCENT_GRADIENT = 'linear-gradient(150deg, #6F9BFF 0%, #4A6FE0 100%)';
+export const ACCENT_GRADIENT_HOVER =
+  'linear-gradient(150deg, #5d8cff 0%, #3a5fd4 100%)';
 
 const fontStack = `'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
 
@@ -15,14 +20,14 @@ export const buildTheme = (mode: ThemeMode): Theme =>
     palette: {
       mode,
       primary: {
-        main: '#6366f1',
-        light: '#8b8df3',
-        dark: '#4f51d8',
-        contrastText: '#fff',
+        main: '#6F9BFF',
+        light: '#A8C1FF',
+        dark: '#4A6FE0',
+        contrastText: '#06122e',
       },
       secondary: {
-        main: '#8b5cf6',
-        contrastText: '#fff',
+        main: '#A8C1FF',
+        contrastText: '#06122e',
       },
       success: { main: URGENCY.low },
       warning: { main: URGENCY.medium },
@@ -30,15 +35,15 @@ export const buildTheme = (mode: ThemeMode): Theme =>
       background:
         mode === 'light'
           ? { default: '#f5f7ff', paper: '#ffffff' }
-          : { default: '#0f1024', paper: '#1a1c3a' },
+          : { default: '#0A0D17', paper: '#121624' },
       text:
         mode === 'light'
           ? { primary: '#1a1d2e', secondary: '#5b6072' }
-          : { primary: '#f3f4ff', secondary: '#a8acc4' },
+          : { primary: '#EEF1F8', secondary: '#8B93AB' },
       divider:
         mode === 'light'
           ? alpha('#1a1d2e', 0.08)
-          : alpha('#ffffff', 0.1),
+          : 'rgba(255,255,255,0.06)',
     },
     shape: { borderRadius: 14 },
     typography: {
@@ -66,7 +71,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
             backgroundColor:
               theme.palette.mode === 'light'
                 ? alpha('#ffffff', 0.85)
-                : alpha('#1a1c3a', 0.85),
+                : alpha('#121624', 0.85),
             borderBottom: `1px solid ${theme.palette.divider}`,
           }),
         },
@@ -100,11 +105,10 @@ export const buildTheme = (mode: ThemeMode): Theme =>
         styleOverrides: {
           root: { borderRadius: 12, paddingInline: 18, paddingBlock: 9 },
           containedPrimary: {
-            background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-            '&:hover': {
-              background:
-                'linear-gradient(135deg, #5253e6 0%, #7c4ee8 100%)',
-            },
+            background: ACCENT_GRADIENT,
+            color: '#06122e',
+            fontWeight: 800,
+            '&:hover': { background: ACCENT_GRADIENT_HOVER },
           },
         },
       },
@@ -134,11 +138,9 @@ export const buildTheme = (mode: ThemeMode): Theme =>
       MuiFab: {
         styleOverrides: {
           primary: {
-            background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-            '&:hover': {
-              background:
-                'linear-gradient(135deg, #5253e6 0%, #7c4ee8 100%)',
-            },
+            background: ACCENT_GRADIENT,
+            color: '#06122e',
+            '&:hover': { background: ACCENT_GRADIENT_HOVER },
           },
         },
       },

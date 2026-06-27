@@ -18,7 +18,9 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import { URGENCY } from '@/theme';
 import { URGENCY_LABELS_HE } from '@/constants/urgency';
+import { splitDescriptionAndMeta } from '@/utils/taskMeta';
 import type { Task } from '@/types';
+
 
 interface Props {
   task: Task;
@@ -39,6 +41,7 @@ export const TaskCard = ({
 }: Props) => {
   const color = URGENCY[task.urgency];
   const done = task.status === 'done';
+  const { description: cleanDescription, meta } = splitDescriptionAndMeta(task.description);
 
   return (
     <Card
@@ -93,7 +96,7 @@ export const TaskCard = ({
               {task.title}
             </Typography>
 
-            {task.description && (
+            {cleanDescription && (
               <Typography
                 variant="body2"
                 color="text.secondary"
@@ -103,7 +106,7 @@ export const TaskCard = ({
                   whiteSpace: 'pre-wrap',
                 }}
               >
-                {task.description}
+                {cleanDescription}
               </Typography>
             )}
 
@@ -144,32 +147,48 @@ export const TaskCard = ({
                   }}
                 />
               )}
-              {task.reminder?.enabled && task.reminder.time && (
-                <Tooltip
-                  title={
-                    task.reminder.repeatDaily
-                      ? `התראה ב-${task.reminder.time} · חוזר כל יום`
-                      : `התראה ב-${task.reminder.time}`
-                  }
-                >
-                  <Chip
-                    icon={
-                      <NotificationsActiveOutlinedIcon
-                        sx={{ fontSize: 14 }}
-                      />
-                    }
-                    label={task.reminder.time}
-                    size="small"
-                    sx={{
-                      backgroundColor: alpha('#6366f1', 0.12),
-                      color: '#4f46e5',
-                      fontWeight: 600,
-                      height: 24,
-                      '& .MuiChip-icon': { color: '#6366f1', mr: 0.3, ml: 0 },
-                    }}
-                  />
-                </Tooltip>
-              )}
+              {task.reminder?.enabled && task.reminder.time && (() => {
+                let label = task.reminder.time;
+                let tooltip = '';
+
+                if (meta?.date) {
+                  const parts = meta.date.split('-');
+                  const formattedDate = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : meta.date;
+                  label = `${formattedDate} ב-${task.reminder.time}`;
+                  tooltip = `התראה בתאריך ${formattedDate} בשעה ${task.reminder.time}`;
+                } else if (meta?.daysOfWeek && meta.daysOfWeek.length > 0) {
+                  const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+                  const selectedDays = meta.daysOfWeek.map((d) => dayNames[d]).join(', ');
+                  label = `ב-${task.reminder.time} (ימי ${selectedDays})`;
+                  tooltip = `התראה בימי: ${selectedDays} בשעה ${task.reminder.time}`;
+                } else {
+                  label = task.reminder.time;
+                  tooltip = task.reminder.repeatDaily
+                    ? `התראה ב-${task.reminder.time} · חוזר כל יום`
+                    : `התראה ב-${task.reminder.time}`;
+                }
+
+                return (
+                  <Tooltip title={tooltip}>
+                    <Chip
+                      icon={
+                        <NotificationsActiveOutlinedIcon
+                          sx={{ fontSize: 14 }}
+                        />
+                      }
+                      label={label}
+                      size="small"
+                      sx={{
+                        backgroundColor: alpha('#6366f1', 0.12),
+                        color: '#4f46e5',
+                        fontWeight: 600,
+                        height: 24,
+                        '& .MuiChip-icon': { color: '#6366f1', mr: 0.3, ml: 0 },
+                      }}
+                    />
+                  </Tooltip>
+                );
+              })()}
             </Stack>
           </Box>
 

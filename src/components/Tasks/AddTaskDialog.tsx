@@ -19,7 +19,6 @@ import {
   Tabs,
   TextField,
   Typography,
-  Checkbox,
   alpha,
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
@@ -28,6 +27,24 @@ import { useEffect, useMemo, useState } from 'react';
 import { PROJECTS, DEFAULT_PROJECT } from '@/constants/projects';
 import { URGENCY_LABELS_HE } from '@/constants/urgency';
 import type { Reminder, Task, TaskCreate, Urgency } from '@/types';
+import { splitDescriptionAndMeta, embedMetaInDescription } from '@/utils/taskMeta';
+
+const WEEKDAYS = [
+  { label: "א'", value: 0, full: 'ראשון' },
+  { label: "ב'", value: 1, full: 'שני' },
+  { label: "ג'", value: 2, full: 'שלישי' },
+  { label: "ד'", value: 3, full: 'רביעי' },
+  { label: "ה'", value: 4, full: 'חמישי' },
+  { label: "ו'", value: 5, full: 'שישי' },
+  { label: "ש'", value: 6, full: 'שבת' },
+];
+
+const getLocalDateString = (d: Date = new Date()) => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 interface Props {
   open: boolean;
@@ -59,7 +76,9 @@ export const AddTaskDialog = ({
   // Reminder fields
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderTime, setReminderTime] = useState<string>('09:00');
-  const [reminderRepeatDaily, setReminderRepeatDaily] = useState(false);
+  const [reminderDate, setReminderDate] = useState<string>('');
+  const [reminderDaysOfWeek, setReminderDaysOfWeek] = useState<number[]>([]);
+  const [scheduleType, setScheduleType] = useState<'once' | 'daily' | 'weekly'>('once');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,8 +86,9 @@ export const AddTaskDialog = ({
   useEffect(() => {
     if (open) {
       if (editingTask) {
+        const { description: cleanDesc, meta } = splitDescriptionAndMeta(editingTask.description);
         setTitle(editingTask.title ?? '');
-        setDescription(editingTask.description ?? '');
+        setDescription(cleanDesc);
         setProject(editingTask.project ?? DEFAULT_PROJECT);
         setUrgency(editingTask.urgency ?? 'medium');
         setIsToday(Boolean(editingTask.isToday));
@@ -76,7 +96,15 @@ export const AddTaskDialog = ({
         const r = editingTask.reminder;
         setReminderEnabled(Boolean(r?.enabled));
         setReminderTime(r?.time || '09:00');
-        setReminderRepeatDaily(Boolean(r?.repeatDaily));
+        setReminderDate(meta?.date || getLocalDateString());
+        setReminderDaysOfWeek(meta?.daysOfWeek || []);
+        if (r?.repeatDaily) {
+          setScheduleType('daily');
+        } else if (meta?.daysOfWeek && meta.daysOfWeek.length > 0) {
+          setScheduleType('weekly');
+        } else {
+          setScheduleType('once');
+        }
       } else {
         setTitle('');
         setDescription('');
@@ -86,7 +114,9 @@ export const AddTaskDialog = ({
         setParentId(NO_PARENT_VALUE);
         setReminderEnabled(false);
         setReminderTime('09:00');
-        setReminderRepeatDaily(false);
+        setReminderDate(getLocalDateString());
+        setReminderDaysOfWeek([]);
+        setScheduleType('once');
       }
       setTab(0);
       setSubmitting(false);
@@ -114,10 +144,22 @@ export const AddTaskDialog = ({
       setTab(0);
       return;
     }
-    if (reminderEnabled && !/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) {
-      setError('שעת התראה אינה תקינה (פורמט HH:MM)');
-      setTab(1);
-      return;
+    if (reminderEnabled) {
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) {
+        setError('שעת התראה אינה תקינה (פורמט HH:MM)');
+        setTab(1);
+        return;
+      }
+      if (scheduleType === 'once' && !reminderDate) {
+        setError('יש לבחור תאריך עבור התראה חד-פעמית');
+        setTab(1);
+        return;
+      }
+      if (scheduleType === 'weekly' && (!reminderDaysOfWeek || reminderDaysOfWeek.length === 0)) {
+        setError('יש לבחור לפחות יום אחד בשבוע עבור התראה שבועית');
+        setTab(1);
+        return;
+      }
     }
     setSubmitting(true);
     setError(null);
@@ -126,7 +168,7 @@ export const AddTaskDialog = ({
       ? {
           enabled: true,
           time: reminderTime,
-          repeatDaily: reminderRepeatDaily,
+          repeatDaily: scheduleType === 'daily',
           lastNotified: editingTask?.reminder?.lastNotified ?? null,
         }
       : {
@@ -136,10 +178,19 @@ export const AddTaskDialog = ({
           lastNotified: null,
         };
 
+    const meta = reminderEnabled
+      ? {
+          date: scheduleType === 'once' ? reminderDate : null,
+          daysOfWeek: scheduleType === 'weekly' ? reminderDaysOfWeek : null,
+        }
+      : null;
+
+    const finalDescription = embedMetaInDescription(description, meta);
+
     try {
       await onSubmit({
         title: trimmed,
-        description: description.trim() || undefined,
+        description: finalDescription.trim() || undefined,
         project,
         urgency,
         isToday,
@@ -342,18 +393,76 @@ export const AddTaskDialog = ({
                   </Stack>
                 </Box>
 
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={reminderRepeatDaily}
-                      onChange={(e) =>
-                        setReminderRepeatDaily(e.target.checked)
-                      }
-                      disabled={submitting}
-                    />
-                  }
-                  label="התראה חוזרת כל יום"
-                />
+                <Box>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                    סוג תזמון:
+                  </Typography>
+                  <FormControl fullWidth size="small" disabled={submitting}>
+                    <Select
+                      value={scheduleType}
+                      onChange={(e) => {
+                        const val = e.target.value as 'once' | 'daily' | 'weekly';
+                        setScheduleType(val);
+                      }}
+                    >
+                      <MenuItem value="once">חד פעמי (תאריך מוגדר)</MenuItem>
+                      <MenuItem value="daily">כל יום</MenuItem>
+                      <MenuItem value="weekly">בימים מסוימים בשבוע</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Box>
+
+                {scheduleType === 'once' && (
+                  <TextField
+                    label="תאריך התראה"
+                    type="date"
+                    value={reminderDate}
+                    onChange={(e) => setReminderDate(e.target.value)}
+                    disabled={submitting}
+                    fullWidth
+                    InputLabelProps={{ shrink: true }}
+                  />
+                )}
+
+                {scheduleType === 'weekly' && (
+                  <Box>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                      בחר ימים בשבוע:
+                    </Typography>
+                    <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'flex-start' }}>
+                      {WEEKDAYS.map((day) => {
+                        const selected = reminderDaysOfWeek.includes(day.value);
+                        return (
+                          <Chip
+                            key={day.value}
+                            label={day.label}
+                            clickable
+                            onClick={() => {
+                              if (selected) {
+                                setReminderDaysOfWeek(reminderDaysOfWeek.filter((d) => d !== day.value));
+                              } else {
+                                setReminderDaysOfWeek([...reminderDaysOfWeek, day.value]);
+                              }
+                            }}
+                            color={selected ? 'primary' : 'default'}
+                            variant={selected ? 'filled' : 'outlined'}
+                            sx={{
+                              width: 38,
+                              height: 38,
+                              borderRadius: '50%',
+                              fontWeight: 600,
+                              '& .MuiChip-label': { px: 0 },
+                              transition: 'all 0.2s',
+                              ...(selected && {
+                                boxShadow: '0 4px 10px -2px rgba(99,102,241,0.4)',
+                              }),
+                            }}
+                          />
+                        );
+                      })}
+                    </Stack>
+                  </Box>
+                )}
 
                 <Alert
                   severity="info"

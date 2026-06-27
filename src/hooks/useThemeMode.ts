@@ -6,8 +6,8 @@ const KEY = 'tm_theme_mode';
 const readMode = (): ThemeMode => {
   const stored = localStorage.getItem(KEY);
   if (stored === 'light' || stored === 'dark') return stored;
-  // Default to light
-  return 'light';
+  // ברירת מחדל: כהה ("פוקוס היום")
+  return 'dark';
 };
 
 export const useThemeMode = (): {

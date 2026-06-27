@@ -29,6 +29,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { URGENCY } from '@/theme';
 import { urgencyRank } from '@/constants/urgency';
 import { PROJECTS } from '@/constants/projects';
+import { embedMetaInDescription } from '@/utils/taskMeta';
 import type { FilterType, Task, ThemeMode } from '@/types';
 
 interface Props {
@@ -334,11 +335,28 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
         <VoiceTaskButton
           onAdd={async (parsed) => {
             try {
+              const reminder = parsed.reminder
+                ? {
+                    enabled: parsed.reminder.enabled,
+                    time: parsed.reminder.time,
+                    repeatDaily: parsed.reminder.repeatDaily,
+                  }
+                : undefined;
+
+              const description = parsed.reminder
+                ? embedMetaInDescription('', {
+                    date: parsed.reminder.date,
+                    daysOfWeek: parsed.reminder.daysOfWeek,
+                  })
+                : undefined;
+
               await addTask({
                 title: parsed.title,
                 urgency: parsed.urgency,
                 project: parsed.project ?? undefined,
                 isToday: parsed.isToday,
+                reminder,
+                description,
               });
               setSnack('המשימה נוספה מהקלטה');
             } catch (err) {

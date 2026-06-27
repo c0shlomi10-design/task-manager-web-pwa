@@ -7,9 +7,9 @@ export const URGENCY_LABELS_HE: Record<Urgency, string> = {
 };
 
 export const URGENCY_COLORS: Record<Urgency, string> = {
-  low: '#10b981',
-  medium: '#f59e0b',
-  urgent: '#ef4444',
+  low: '#4CB38A',
+  medium: '#D99A3A',
+  urgent: '#E5564E',
 };
 
 export const URGENCY_ORDER: Urgency[] = ['urgent', 'medium', 'low'];
