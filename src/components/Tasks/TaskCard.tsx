@@ -47,7 +47,7 @@ export const TaskCard = ({
     <Card
       sx={{
         // RTL: the "leading" border is on the right
-        borderRight: `4px solid ${color}`,
+        borderRight: `3px solid ${color}`,
         ml: isSubtask ? { xs: 3, sm: 4 } : 0,
         opacity: done ? 0.72 : 1,
         transition: 'opacity 0.2s ease',
@@ -139,11 +139,11 @@ export const TaskCard = ({
                   label="להיום"
                   size="small"
                   sx={{
-                    backgroundColor: alpha('#f59e0b', 0.15),
-                    color: '#b45309',
+                    backgroundColor: alpha('#D99A3A', 0.18),
+                    color: '#D99A3A',
                     fontWeight: 600,
                     height: 24,
-                    '& .MuiChip-icon': { color: '#f59e0b', mr: 0.3, ml: 0 },
+                    '& .MuiChip-icon': { color: '#D99A3A', mr: 0.3, ml: 0 },
                   }}
                 />
               )}
@@ -179,11 +179,11 @@ export const TaskCard = ({
                       label={label}
                       size="small"
                       sx={{
-                        backgroundColor: alpha('#6366f1', 0.12),
-                        color: '#4f46e5',
+                        backgroundColor: alpha('#6F9BFF', 0.16),
+                        color: '#A8C1FF',
                         fontWeight: 600,
                         height: 24,
-                        '& .MuiChip-icon': { color: '#6366f1', mr: 0.3, ml: 0 },
+                        '& .MuiChip-icon': { color: '#6F9BFF', mr: 0.3, ml: 0 },
                       }}
                     />
                   </Tooltip>
