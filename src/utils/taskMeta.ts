@@ -8,7 +8,8 @@ export function splitDescriptionAndMeta(desc: string | undefined): {
   meta: TaskScheduleMeta | null;
 } {
   if (!desc) return { description: '', meta: null };
-  const metaRegex = /\n\n\[meta:(.*)\]$/s;
+  // ה-\n\n אופציונלי: משימה ללא תיאור שומרת [meta:...] ללא תחילית
+  const metaRegex = /(?:\n\n)?\[meta:(.*)\]\s*$/s;
   const match = desc.match(metaRegex);
   if (match) {
     try {
