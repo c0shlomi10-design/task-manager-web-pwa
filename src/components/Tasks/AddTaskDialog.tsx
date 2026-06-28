@@ -164,12 +164,32 @@ export const AddTaskDialog = ({
     setSubmitting(true);
     setError(null);
 
+    // Check if the reminder configuration changed (to reset lastNotified)
+    const { meta: initialMeta } = editingTask 
+      ? splitDescriptionAndMeta(editingTask.description) 
+      : { meta: null };
+    const initialReminder = editingTask?.reminder;
+    const initialScheduleType = initialReminder?.repeatDaily 
+      ? 'daily' 
+      : (initialMeta?.daysOfWeek && initialMeta.daysOfWeek.length > 0) 
+        ? 'weekly' 
+        : 'once';
+
+    const reminderChanged = 
+      !initialReminder ||
+      initialReminder.enabled !== reminderEnabled ||
+      initialReminder.time !== reminderTime ||
+      initialReminder.repeatDaily !== (scheduleType === 'daily') ||
+      initialScheduleType !== scheduleType ||
+      (scheduleType === 'once' && initialMeta?.date !== reminderDate) ||
+      (scheduleType === 'weekly' && JSON.stringify(initialMeta?.daysOfWeek ?? []) !== JSON.stringify(reminderDaysOfWeek));
+
     const reminder: Reminder = reminderEnabled
       ? {
           enabled: true,
           time: reminderTime,
           repeatDaily: scheduleType === 'daily',
-          lastNotified: editingTask?.reminder?.lastNotified ?? null,
+          lastNotified: reminderChanged ? null : (editingTask?.reminder?.lastNotified ?? null),
         }
       : {
           enabled: false,
