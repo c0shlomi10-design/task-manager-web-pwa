@@ -19,12 +19,18 @@ export async function subscribeToPush(): Promise<boolean> {
     const reg = await navigator.serviceWorker.ready;
 
     let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY).buffer as ArrayBuffer,
-      });
+    if (sub) {
+      try {
+        await sub.unsubscribe();
+      } catch (e) {
+        console.warn('Failed to unsubscribe old push subscription:', e);
+      }
     }
+
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY).buffer as ArrayBuffer,
+    });
 
     const subJson = sub.toJSON();
     await apiClient.post('/push/subscribe', {
