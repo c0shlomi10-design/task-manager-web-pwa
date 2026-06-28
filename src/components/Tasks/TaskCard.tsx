@@ -198,7 +198,7 @@ export const TaskCard = ({
               <IconButton
                 size="small"
                 onClick={() => onToggleToday(task)}
-                sx={{ color: task.isToday ? '#f59e0b' : 'text.secondary' }}
+                sx={{ color: task.isToday ? '#D99A3A' : 'text.secondary' }}
               >
                 {task.isToday ? (
                   <StarRoundedIcon fontSize="small" />

@@ -15,6 +15,7 @@ import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
 import { useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { useColdStartHint } from '@/hooks/useColdStartHint';
+import { ACCENT_GRADIENT } from '@/theme';
 
 interface LocationState {
   from?: { pathname: string };
@@ -56,20 +57,48 @@ export const LoginScreen = () => {
         minHeight: '100vh',
         display: 'flex',
         alignItems: 'center',
-        background:
-          'linear-gradient(135deg, #eef0ff 0%, #faf5ff 50%, #fff7ed 100%)',
+        background: '#0A0D17',
         py: 4,
+        position: 'relative',
+        overflow: 'hidden',
+        // Orbs
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: '-20%',
+          right: '-15%',
+          width: '55vw',
+          height: '55vw',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(111,155,255,0.18), transparent 70%)',
+          filter: 'blur(60px)',
+          pointerEvents: 'none',
+        },
+        '&::after': {
+          content: '""',
+          position: 'absolute',
+          bottom: '-25%',
+          left: '-20%',
+          width: '60vw',
+          height: '60vw',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(74,111,224,0.14), transparent 70%)',
+          filter: 'blur(80px)',
+          pointerEvents: 'none',
+        },
       }}
     >
-      <Container maxWidth="xs">
+      <Container maxWidth="xs" sx={{ position: 'relative', zIndex: 1 }}>
         <Fade in timeout={400}>
           <Paper
             sx={{
               p: { xs: 3, sm: 4.5 },
               borderRadius: 4,
-              border: 'none',
+              border: '1px solid rgba(255,255,255,0.06)',
+              bgcolor: 'rgba(18,22,36,0.85)',
+              backdropFilter: 'blur(16px)',
               boxShadow:
-                '0 20px 60px -20px rgba(99, 102, 241, 0.35), 0 8px 24px -10px rgba(99, 102, 241, 0.15)',
+                '0 20px 60px -20px rgba(0,0,0,0.6), 0 8px 24px -10px rgba(111,155,255,0.12)',
               overflow: 'hidden',
               position: 'relative',
             }}
@@ -95,10 +124,9 @@ export const LoginScreen = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background:
-                    'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-                  color: '#fff',
-                  boxShadow: '0 8px 24px -8px rgba(99, 102, 241, 0.6)',
+                  background: ACCENT_GRADIENT,
+                  color: '#06122e',
+                  boxShadow: '0 8px 24px -8px rgba(111,155,255,0.4)',
                 }}
               >
                 <TaskAltRoundedIcon sx={{ fontSize: 36 }} />

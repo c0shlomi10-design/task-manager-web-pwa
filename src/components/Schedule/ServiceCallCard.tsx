@@ -29,11 +29,11 @@ interface Props {
 }
 
 const OPEN_BG = '#FFEBEE';
-const OPEN_BG_DARK = '#3a1f25';
-const OPEN_BORDER = '#FF5252';
+const OPEN_BG_DARK = '#1c1420';
+const OPEN_BORDER = '#E5564E';
 const DONE_BG = '#E8F5E9';
-const DONE_BG_DARK = '#1d3324';
-const DONE_BORDER = '#4CAF50';
+const DONE_BG_DARK = '#111c1a';
+const DONE_BORDER = '#4CB38A';
 
 export const ServiceCallCard = ({
   call,

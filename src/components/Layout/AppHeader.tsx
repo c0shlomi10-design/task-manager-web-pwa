@@ -13,6 +13,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
+import { ACCENT_GRADIENT } from '@/theme';
 import type { ThemeMode, User } from '@/types';
 
 interface Props {
@@ -46,13 +47,12 @@ export const AppHeader = ({
             sx={{
               width: 38,
               height: 38,
-              borderRadius: 2,
-              background:
-                'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+              borderRadius: '13px',
+              background: ACCENT_GRADIENT,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#fff',
+              color: '#06122e',
             }}
           >
             <TaskAltRoundedIcon fontSize="small" />

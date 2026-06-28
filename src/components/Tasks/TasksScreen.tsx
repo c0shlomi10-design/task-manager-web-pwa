@@ -206,7 +206,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
             icon={<InboxRoundedIcon />}
             value={counts.all}
             label="פעילות"
-            color="#6366f1"
+            color="#6F9BFF"
             onClick={() => setFilter('all')}
             active={filter === 'all'}
           />
@@ -214,7 +214,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
             icon={<TodayRoundedIcon />}
             value={counts.today}
             label="להיום"
-            color="#f59e0b"
+            color="#D99A3A"
             onClick={() => setFilter('today')}
             active={filter === 'today'}
           />
@@ -374,7 +374,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme }: Props) => {
           sx={{
             width: 60,
             height: 60,
-            boxShadow: '0 10px 30px -8px rgba(99,102,241,0.6)',
+            boxShadow: '0 10px 30px -8px rgba(111,155,255,0.5)',
           }}
           aria-label="הוסף משימה"
         >
