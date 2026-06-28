@@ -5,6 +5,7 @@ import {
   setAuthToken,
 } from '@/api/client';
 import { loginApi, logoutApi } from '@/api/auth';
+import { subscribeToPush, unsubscribeFromPush } from '@/api/push';
 import type { User } from '@/types';
 
 const USER_KEY = 'tm_user';
@@ -58,6 +59,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isInitialized: true,
     });
 
+    if (token) subscribeToPush().catch(() => {});
+
     // Listen to global 401-driven logout from interceptor
     window.addEventListener(AUTH_LOGOUT_EVENT, () => {
       writeUser(null);
@@ -78,6 +81,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         loading: false,
         error: null,
       });
+      subscribeToPush().catch(() => {});
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'שגיאת התחברות';
       set({ loading: false, error: msg });
@@ -88,6 +92,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     set({ loading: true });
     try {
+      await unsubscribeFromPush().catch(() => {});
       await logoutApi();
     } finally {
       setAuthToken(null);
