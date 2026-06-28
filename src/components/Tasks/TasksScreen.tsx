@@ -36,6 +36,7 @@ import { PROJECTS } from '@/constants/projects';
 import { embedMetaInDescription } from '@/utils/taskMeta';
 import type { FilterType, Task, ThemeMode, ServiceCall } from '@/types';
 import { useNavigate } from 'react-router-dom';
+import { subscribeToPush } from '@/api/push';
 
 interface Props {
   themeMode: ThemeMode;
@@ -206,11 +207,32 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
     reset();
   };
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     clearError();
     void fetchTasks({ silent: true });
     if (todayFocusOnly) {
       void fetchCalls({ silent: true });
+    }
+
+    // Diagnostic check & auto-subscribe if permission granted
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        setSnack('התראות Push אינן נתמכות בדפדפן זה');
+        return;
+      }
+      const permission = Notification.permission;
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      
+      if (!sub && permission === 'granted') {
+        const success = await subscribeToPush();
+        sub = await reg.pushManager.getSubscription();
+        setSnack(`סנכרון התראות: ${success ? 'הצליח' : 'נכשל'} | רשום: ${sub ? 'כן' : 'לא'}`);
+      } else {
+        setSnack(`הרשאות התראה: ${permission} | רשום בשרת: ${sub ? 'כן' : 'לא'}`);
+      }
+    } catch (e) {
+      setSnack(`שגיאת התראות: ${e instanceof Error ? e.message : 'לא ידוע'}`);
     }
   };
 
