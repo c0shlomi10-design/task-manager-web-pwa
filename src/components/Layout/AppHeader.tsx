@@ -7,12 +7,21 @@ import {
   Toolbar,
   Tooltip,
   Typography,
+  Tabs,
+  Tab,
+  Button,
+  useMediaQuery,
 } from '@mui/material';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import TodayRoundedIcon from '@mui/icons-material/TodayRounded';
+import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
+import EventNoteRoundedIcon from '@mui/icons-material/EventNoteRounded';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { ACCENT_GRADIENT } from '@/theme';
 import type { ThemeMode, User } from '@/types';
 
@@ -23,6 +32,7 @@ interface Props {
   onLogout: () => void;
   onRefresh: () => void;
   refreshing?: boolean;
+  onAddTask?: () => void;
 }
 
 export const AppHeader = ({
@@ -32,7 +42,18 @@ export const AppHeader = ({
   onLogout,
   onRefresh,
   refreshing,
+  onAddTask,
 }: Props) => {
+  const isDesktop = useMediaQuery('(min-width:760px)');
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const current = location.pathname.startsWith('/schedule')
+    ? '/schedule'
+    : location.pathname.startsWith('/tasks')
+      ? '/tasks'
+      : '/today';
+
   const initial = (user?.display_name ?? user?.email ?? '?')
     .trim()
     .charAt(0)
@@ -41,8 +62,13 @@ export const AppHeader = ({
   return (
     <AppBar position="sticky">
       <Toolbar sx={{ gap: 1, minHeight: { xs: 60, sm: 68 } }}>
-        {/* Right side in RTL */}
-        <Stack direction="row" alignItems="center" spacing={1.2} sx={{ flex: 1 }}>
+        {/* Right side in RTL: Logo & App Title */}
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1.2}
+          sx={{ flex: isDesktop ? '0 0 auto' : 1 }}
+        >
           <Box
             sx={{
               width: 38,
@@ -75,8 +101,72 @@ export const AppHeader = ({
           </Box>
         </Stack>
 
-        {/* Left side in RTL */}
-        <Stack direction="row" alignItems="center" spacing={0.5}>
+        {/* Center: Desktop Navigation Tabs (Visible on screens >= 760px) */}
+        {isDesktop && (
+          <Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+            <Tabs
+              value={current}
+              onChange={(_, v) => navigate(v)}
+              sx={{
+                minHeight: 48,
+                '& .MuiTabs-indicator': {
+                  background: ACCENT_GRADIENT,
+                  height: 3,
+                  borderRadius: '3px 3px 0 0',
+                },
+              }}
+            >
+              <Tab
+                value="/today"
+                label="היום"
+                icon={<TodayRoundedIcon sx={{ fontSize: 18 }} />}
+                iconPosition="start"
+                sx={{ minHeight: 48, fontWeight: 700 }}
+              />
+              <Tab
+                value="/tasks"
+                label="כל המשימות"
+                icon={<ChecklistRoundedIcon sx={{ fontSize: 18 }} />}
+                iconPosition="start"
+                sx={{ minHeight: 48, fontWeight: 700 }}
+              />
+              <Tab
+                value="/schedule"
+                label="לוח יומי"
+                icon={<EventNoteRoundedIcon sx={{ fontSize: 18 }} />}
+                iconPosition="start"
+                sx={{ minHeight: 48, fontWeight: 700 }}
+              />
+            </Tabs>
+          </Box>
+        )}
+
+        {/* Left side in RTL: Actions and User Avatar */}
+        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
+          {isDesktop && onAddTask && (
+            <Button
+              variant="contained"
+              onClick={onAddTask}
+              startIcon={<AddRoundedIcon />}
+              sx={{
+                mr: 1,
+                borderRadius: '12px',
+                px: 2,
+                height: 38,
+                background: ACCENT_GRADIENT,
+                color: '#06122e',
+                fontWeight: 700,
+                boxShadow: '0 4px 12px -2px rgba(111,155,255,0.3)',
+                '&:hover': {
+                  background: ACCENT_GRADIENT,
+                  opacity: 0.9,
+                },
+              }}
+            >
+              משימה
+            </Button>
+          )}
+
           <Tooltip title="רענן">
             <span>
               <IconButton
@@ -123,6 +213,7 @@ export const AppHeader = ({
               bgcolor: 'primary.main',
               fontWeight: 700,
               fontSize: 16,
+              color: '#06122e',
             }}
           >
             {initial}

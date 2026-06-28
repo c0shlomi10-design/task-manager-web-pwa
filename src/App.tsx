@@ -15,7 +15,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 const RootRedirect = () => {
   const { isAuthenticated, isInitialized } = useAuthStore();
   if (!isInitialized) return null;
-  return <Navigate to={isAuthenticated ? '/tasks' : '/login'} replace />;
+  return <Navigate to={isAuthenticated ? '/today' : '/login'} replace />;
 };
 
 const AuthBridge = () => {
@@ -57,6 +57,14 @@ export const App = () => {
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginScreen />} />
+        <Route
+          path="/today"
+          element={
+            <ProtectedRoute>
+              <TasksScreen themeMode={mode} onToggleTheme={toggle} todayFocusOnly={true} />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/tasks"
           element={
