@@ -214,7 +214,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
       void fetchCalls({ silent: true });
     }
 
-    // Diagnostic check & auto-subscribe if permission granted
+    // Diagnostic check & force-sync
     try {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         setSnack('התראות Push אינן נתמכות בדפדפן זה');
@@ -222,14 +222,13 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
       }
       const permission = Notification.permission;
       const reg = await navigator.serviceWorker.ready;
-      let sub = await reg.pushManager.getSubscription();
       
-      if (!sub && permission === 'granted') {
+      if (permission === 'granted') {
         const success = await subscribeToPush();
-        sub = await reg.pushManager.getSubscription();
-        setSnack(`סנכרון התראות: ${success ? 'הצליח' : 'נכשל'} | רשום: ${sub ? 'כן' : 'לא'}`);
+        const sub = await reg.pushManager.getSubscription();
+        setSnack(`סנכרון התראות: ${success ? 'הצליח' : 'נכשל (שגיאת שרת)'} | רשום: ${sub ? 'כן' : 'לא'}`);
       } else {
-        setSnack(`הרשאות התראה: ${permission} | רשום בשרת: ${sub ? 'כן' : 'לא'}`);
+        setSnack(`הרשאות התראה: ${permission} | נא לאשר הרשאות במכשיר`);
       }
     } catch (e) {
       setSnack(`שגיאת התראות: ${e instanceof Error ? e.message : 'לא ידוע'}`);
