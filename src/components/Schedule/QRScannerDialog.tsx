@@ -184,8 +184,19 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
         const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID);
         scannerRef.current = scanner;
         await scanner.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 240 } },
+          {
+            facingMode: 'environment',
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          },
+          {
+            fps: 15,
+            qrbox: (width, height) => {
+              const size = Math.min(width, height) * 0.75;
+              return { width: Math.floor(size), height: Math.floor(size) };
+            },
+            aspectRatio: 1.0,
+          },
           (decodedText: string) => {
             if (hasDecodedRef.current) return;
             hasDecodedRef.current = true;
@@ -289,13 +300,16 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
             id={SCANNER_ELEMENT_ID}
             sx={{
               width: '100%',
-              minHeight: 280,
+              aspectRatio: '1',
               borderRadius: 2,
               overflow: 'hidden',
               backgroundColor: '#000',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              // Force the video tag injected by html5-qrcode to fill the square container
+              '& video': {
+                width: '100% !important',
+                height: '100% !important',
+                objectFit: 'cover !important',
+              },
             }}
           />
 
