@@ -186,8 +186,6 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
         await scanner.start(
           {
             facingMode: 'environment',
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
           },
           {
             fps: 15,
@@ -196,6 +194,10 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
               return { width: Math.floor(size), height: Math.floor(size) };
             },
             aspectRatio: 1.0,
+            videoConstraints: {
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
           },
           (decodedText: string) => {
             if (hasDecodedRef.current) return;
