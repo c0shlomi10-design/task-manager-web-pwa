@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import PhotoLibraryRoundedIcon from '@mui/icons-material/PhotoLibraryRounded';
+import FlipCameraIosRoundedIcon from '@mui/icons-material/FlipCameraIosRounded';
 import { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 
@@ -95,6 +96,43 @@ interface Props {
 const SCANNER_ELEMENT_ID = 'qr-scanner-region';
 const FILE_SCANNER_ELEMENT_ID = 'qr-file-scanner-region';
 
+const getCameraScore = (label: string): number => {
+  const l = label.toLowerCase();
+  let score = 0;
+
+  // Rear/back cameras are preferred
+  if (l.includes('back') || l.includes('rear') || l.includes('אחור') || l.includes('אחורית')) {
+    score += 10;
+  }
+  if (l.includes('primary') || l.includes('ראשי') || l.includes('ראשית')) {
+    score += 15;
+  }
+  if (l.includes('camera 0') || l.includes('lens 0') || l.includes('0')) {
+    score += 5;
+  }
+
+  // Front/selfie cameras are penalized
+  if (l.includes('front') || l.includes('selfie') || l.includes('קדמ') || l.includes('קדמית') || l.includes('1')) {
+    score -= 20;
+  }
+
+  // Secondary lenses (wide, macro, depth, telephoto) are penalized
+  if (
+    l.includes('wide') || 
+    l.includes('ultra') || 
+    l.includes('macro') || 
+    l.includes('depth') || 
+    l.includes('tele') ||
+    l.includes('רחב') ||
+    l.includes('רחבה') ||
+    l.includes('מאקרו')
+  ) {
+    score -= 15;
+  }
+
+  return score;
+};
+
 export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const hasDecodedRef = useRef(false);
@@ -102,6 +140,9 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [scanningFile, setScanningFile] = useState(false);
+
+  const [cameras, setCameras] = useState<Array<{ id: string; label: string }>>([]);
+  const [activeCameraId, setActiveCameraId] = useState<string | null>(null);
 
   /**
    * Scan a QR from an uploaded image file. Doesn't need camera permission —
@@ -119,7 +160,10 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
     let fileScanner: Html5Qrcode | null = null;
     try {
       // scanFile() needs its own (hidden) Html5Qrcode instance.
-      fileScanner = new Html5Qrcode(FILE_SCANNER_ELEMENT_ID, { verbose: false });
+      fileScanner = new Html5Qrcode(FILE_SCANNER_ELEMENT_ID, {
+        verbose: false,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+      });
       const text = await fileScanner.scanFile(file, /* showImage */ false);
       const parsed = parseServiceCallQR(text);
       if (!parsed) {
@@ -165,6 +209,21 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
         return;
       }
 
+      // If there is an existing scanner running, stop it completely first to release the lock!
+      if (scannerRef.current) {
+        try {
+          if (scannerRef.current.isScanning) {
+            await scannerRef.current.stop();
+          }
+          scannerRef.current.clear();
+        } catch (e) {
+          console.warn('Failed to stop previous scanner instance', e);
+        }
+        scannerRef.current = null;
+      }
+
+      if (cancelled) return;
+
       // Wait up to 15 attempts (450ms) for the element to mount in the DOM (accounts for Dialog animations/transitions)
       let element = document.getElementById(SCANNER_ELEMENT_ID);
       let attempts = 0;
@@ -180,25 +239,27 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
         return;
       }
 
+      if (cancelled) return;
+
       try {
-        const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID);
+        const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, {
+          verbose: false,
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        });
         scannerRef.current = scanner;
+
+        const cameraIdOrFacingMode = activeCameraId || { facingMode: 'environment' };
+
         await scanner.start(
+          cameraIdOrFacingMode,
           {
-            facingMode: 'environment',
-          },
-          {
-            fps: 15,
-            qrbox: (width, height) => {
+            fps: 10, // 10 fps is optimal for processing dense QR codes on mobile CPUs
+            qrbox: (width: number, height: number) => {
               const size = Math.min(width, height) * 0.75;
               return { width: Math.floor(size), height: Math.floor(size) };
             },
-            aspectRatio: 1.0,
-            videoConstraints: {
-              facingMode: 'environment',
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
-            },
+            // We omit aspectRatio constraint to let the camera use its native ratio
+            // and avoid stretching/cropping that causes focus issues.
           },
           (decodedText: string) => {
             if (hasDecodedRef.current) return;
@@ -228,10 +289,46 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
           },
           () => {
             // Per-frame failures are noisy — ignore.
-          },
+          }
         );
+
         if (cancelled) {
           await scanner.stop().catch(() => {});
+          return;
+        }
+
+        // Query cameras after successful initialization (ensures permission is granted and labels are visible)
+        try {
+          const devices = await Html5Qrcode.getCameras();
+          if (devices && devices.length > 0) {
+            setCameras(devices);
+
+            // Find the best primary rear camera
+            const sortedDevices = [...devices].sort((a, b) => getCameraScore(b.label) - getCameraScore(a.label));
+            const bestCamera = sortedDevices[0];
+
+            if (bestCamera) {
+              let runningDeviceId: string | undefined;
+              try {
+                runningDeviceId = scanner.getRunningTrackSettings()?.deviceId;
+              } catch (e) {
+                console.warn('Failed to get running track settings', e);
+              }
+
+              // Only update state (and trigger restart) if the running camera is not already the best one
+              if (activeCameraId !== bestCamera.id) {
+                if (runningDeviceId && runningDeviceId === bestCamera.id) {
+                  // Silently align activeCameraId state without restarting
+                  setActiveCameraId(runningDeviceId);
+                } else {
+                  // Re-start with the best camera
+                  setActiveCameraId(bestCamera.id);
+                }
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to query camera devices after startup', err);
         }
       } catch (err) {
         scannerRef.current = null;
@@ -272,7 +369,7 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
           });
       }
     };
-  }, [open, onDecoded]);
+  }, [open, onDecoded, activeCameraId]);
 
   return (
     <Dialog
@@ -287,9 +384,25 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             סרוק קוד QR
           </Typography>
-          <IconButton onClick={onClose} size="small" edge="end">
-            <CloseRoundedIcon />
-          </IconButton>
+          <Stack direction="row" spacing={1} alignItems="center">
+            {cameras.length > 1 && (
+              <IconButton
+                onClick={() => {
+                  const currentIndex = cameras.findIndex((c) => c.id === activeCameraId);
+                  const nextIndex = (currentIndex + 1) % cameras.length;
+                  setActiveCameraId(cameras[nextIndex].id);
+                }}
+                title="החלף מצלמה"
+                color="primary"
+                size="small"
+              >
+                <FlipCameraIosRoundedIcon />
+              </IconButton>
+            )}
+            <IconButton onClick={onClose} size="small" edge="end">
+              <CloseRoundedIcon />
+            </IconButton>
+          </Stack>
         </Stack>
       </DialogTitle>
 
