@@ -195,6 +195,7 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
             },
             aspectRatio: 1.0,
             videoConstraints: {
+              facingMode: 'environment',
               width: { ideal: 1920 },
               height: { ideal: 1080 },
             },
