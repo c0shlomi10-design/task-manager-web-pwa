@@ -250,16 +250,26 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
 
         const cameraIdOrFacingMode = activeCameraId || { facingMode: 'environment' };
 
+        // High resolution is critical for dense QRs: the camera defaults to
+        // 640x480 otherwise, which doesn't have enough pixels to decode them.
+        // videoConstraints replaces cameraIdOrConfig in html5-qrcode, so the
+        // selected deviceId must be embedded here to keep camera switching working.
+        const videoConstraints: MediaTrackConstraints = {
+          ...(activeCameraId
+            ? { deviceId: { exact: activeCameraId } }
+            : { facingMode: 'environment' }),
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        };
+
         await scanner.start(
           cameraIdOrFacingMode,
           {
             fps: 10, // 10 fps is optimal for processing dense QR codes on mobile CPUs
-            qrbox: (width: number, height: number) => {
-              const size = Math.min(width, height) * 0.75;
-              return { width: Math.floor(size), height: Math.floor(size) };
-            },
-            // We omit aspectRatio constraint to let the camera use its native ratio
-            // and avoid stretching/cropping that causes focus issues.
+            // No qrbox: scan the ENTIRE frame. A qrbox window rejects codes
+            // that fall outside it, and with a cropped preview the visible
+            // guide didn't match the decoded region anyway.
+            videoConstraints,
           },
           (decodedText: string) => {
             if (hasDecodedRef.current) return;
@@ -416,15 +426,17 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
             id={SCANNER_ELEMENT_ID}
             sx={{
               width: '100%',
-              aspectRatio: '1',
               borderRadius: 2,
               overflow: 'hidden',
               backgroundColor: '#000',
-              // Force the video tag injected by html5-qrcode to fill the square container
+              // Show the FULL camera frame (contain, not cover-crop): what the
+              // user sees is exactly what gets scanned. The previous square
+              // cover-crop hid parts of the frame that were still being
+              // decoded, making the guide box misleading.
               '& video': {
                 width: '100% !important',
-                height: '100% !important',
-                objectFit: 'cover !important',
+                maxHeight: '55vh',
+                objectFit: 'contain !important',
               },
             }}
           />
