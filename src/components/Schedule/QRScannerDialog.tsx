@@ -189,9 +189,149 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
     }
   };
 
+  // Keep the latest onDecoded without re-triggering the camera effect.
+  const onDecodedRef = useRef(onDecoded);
+  useEffect(() => {
+    onDecodedRef.current = onDecoded;
+  }, [onDecoded]);
+
+  /**
+   * Fully stops and clears the current scanner (if any). MUST complete before
+   * a new scanner starts on the same element — a late clear() from an old
+   * instance wipes the new <video> from the DOM (black screen).
+   */
+  const stopScanner = async () => {
+    const scanner = scannerRef.current;
+    scannerRef.current = null;
+    if (!scanner) return;
+    try {
+      if (scanner.isScanning) {
+        await scanner.stop();
+      }
+    } catch {
+      /* already stopped */
+    }
+    try {
+      scanner.clear();
+    } catch {
+      /* ignore */
+    }
+  };
+
+  /**
+   * Starts scanning with the given camera id (or the environment-facing
+   * default). Always stops the previous instance first — sequential, no races.
+   */
+  const startScanner = async (cameraId: string | null) => {
+    setError(null);
+    setStarting(true);
+    try {
+      await stopScanner();
+
+      // Wait up to 15 attempts (450ms) for the element to mount in the DOM
+      // (accounts for Dialog animations/transitions).
+      let element = document.getElementById(SCANNER_ELEMENT_ID);
+      let attempts = 0;
+      while (!element && attempts < 15) {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        element = document.getElementById(SCANNER_ELEMENT_ID);
+        attempts++;
+      }
+      if (!element) {
+        setError('שגיאה: אלמנט המצלמה לא נמצא בדף.');
+        return;
+      }
+
+      const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, {
+        verbose: false,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+      });
+      scannerRef.current = scanner;
+
+      // High resolution is critical for dense QRs: the camera defaults to
+      // 640x480 otherwise, which doesn't have enough pixels to decode them.
+      // videoConstraints replaces cameraIdOrConfig in html5-qrcode, so the
+      // selected deviceId must be embedded here for camera switching to work.
+      const videoConstraints: MediaTrackConstraints = {
+        ...(cameraId
+          ? { deviceId: { exact: cameraId } }
+          : { facingMode: 'environment' }),
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+      };
+
+      await scanner.start(
+        cameraId || { facingMode: 'environment' },
+        {
+          fps: 10, // 10 fps is optimal for processing dense QR codes on mobile CPUs
+          // No qrbox: scan the ENTIRE frame. A qrbox window rejects codes
+          // that fall outside it, and with a cropped preview the visible
+          // guide didn't match the decoded region anyway.
+          videoConstraints,
+        },
+        (decodedText: string) => {
+          if (hasDecodedRef.current) return;
+          hasDecodedRef.current = true;
+
+          const parsed = parseServiceCallQR(decodedText);
+          if (!parsed) {
+            setError('לא נמצא מספר קריאה בקוד שנסרק');
+            hasDecodedRef.current = false;
+            return;
+          }
+          // Stop the scanner before invoking the callback to release the camera.
+          scanner
+            .stop()
+            .catch(() => {
+              /* already stopped */
+            })
+            .finally(() => {
+              scannerRef.current = null; // Clean up ref so cleanup doesn't stop it again
+              try {
+                scanner.clear();
+              } catch {
+                /* ignore */
+              }
+              onDecodedRef.current(parsed);
+            });
+        },
+        () => {
+          // Per-frame failures are noisy — ignore.
+        },
+      );
+
+      // The dialog closed (or camera switched) while start() was pending —
+      // this instance is orphaned; release the camera immediately.
+      if (scannerRef.current !== scanner) {
+        await scanner.stop().catch(() => {});
+        try {
+          scanner.clear();
+        } catch {
+          /* ignore */
+        }
+      }
+    } catch (err) {
+      let msg = 'לא ניתן לפתוח מצלמה';
+      if (err instanceof Error) {
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          msg = 'גישה למצלמה נדחתה. יש לאשר הרשאת מצלמה בהגדרות הדפדפן עבור אתר זה.';
+        } else {
+          msg = `לא ניתן לפתוח מצלמה: ${err.message}`;
+        }
+      } else if (typeof err === 'string') {
+        msg = `לא ניתן לפתוח מצלמה: ${err}`;
+      }
+      setError(msg);
+      await stopScanner();
+    } finally {
+      setStarting(false);
+    }
+  };
+
   useEffect(() => {
     if (!open) {
       hasDecodedRef.current = false;
+      void stopScanner();
       return;
     }
 
@@ -199,7 +339,7 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
     setError(null);
     setStarting(true);
 
-    const start = async () => {
+    const init = async () => {
       // Check if secure context or camera APIs are available
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setError(
@@ -209,177 +349,38 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
         return;
       }
 
-      // If there is an existing scanner running, stop it completely first to release the lock!
-      if (scannerRef.current) {
-        try {
-          if (scannerRef.current.isScanning) {
-            await scannerRef.current.stop();
-          }
-          scannerRef.current.clear();
-        } catch (e) {
-          console.warn('Failed to stop previous scanner instance', e);
-        }
-        scannerRef.current = null;
-      }
-
-      if (cancelled) return;
-
-      // Wait up to 15 attempts (450ms) for the element to mount in the DOM (accounts for Dialog animations/transitions)
-      let element = document.getElementById(SCANNER_ELEMENT_ID);
-      let attempts = 0;
-      while (!element && attempts < 15) {
-        await new Promise((resolve) => setTimeout(resolve, 30));
-        element = document.getElementById(SCANNER_ELEMENT_ID);
-        attempts++;
-      }
-
-      if (!element) {
-        setError('שגיאה: אלמנט המצלמה לא נמצא בדף.');
-        setStarting(false);
-        return;
-      }
-
-      if (cancelled) return;
-
+      // Pick the best rear camera BEFORE starting (getCameras also triggers
+      // the permission prompt). No mid-scan restarts — the previous restart
+      // race left a black screen when the old instance's clear() wiped the
+      // new video element.
+      let best: string | null = null;
       try {
-        const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, {
-          verbose: false,
-          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-        });
-        scannerRef.current = scanner;
-
-        const cameraIdOrFacingMode = activeCameraId || { facingMode: 'environment' };
-
-        // High resolution is critical for dense QRs: the camera defaults to
-        // 640x480 otherwise, which doesn't have enough pixels to decode them.
-        // videoConstraints replaces cameraIdOrConfig in html5-qrcode, so the
-        // selected deviceId must be embedded here to keep camera switching working.
-        const videoConstraints: MediaTrackConstraints = {
-          ...(activeCameraId
-            ? { deviceId: { exact: activeCameraId } }
-            : { facingMode: 'environment' }),
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-        };
-
-        await scanner.start(
-          cameraIdOrFacingMode,
-          {
-            fps: 10, // 10 fps is optimal for processing dense QR codes on mobile CPUs
-            // No qrbox: scan the ENTIRE frame. A qrbox window rejects codes
-            // that fall outside it, and with a cropped preview the visible
-            // guide didn't match the decoded region anyway.
-            videoConstraints,
-          },
-          (decodedText: string) => {
-            if (hasDecodedRef.current) return;
-            hasDecodedRef.current = true;
-
-            const parsed = parseServiceCallQR(decodedText);
-            if (!parsed) {
-              setError('לא נמצא מספר קריאה בקוד שנסרק');
-              hasDecodedRef.current = false;
-              return;
-            }
-            // Stop the scanner before invoking the callback to release the camera.
-            scanner
-              .stop()
-              .catch(() => {
-                /* already stopped */
-              })
-              .finally(() => {
-                scannerRef.current = null; // Clean up ref so cleanup function doesn't stop it again
-                try {
-                  scanner.clear();
-                } catch {
-                  /* ignore */
-                }
-                onDecoded(parsed);
-              });
-          },
-          () => {
-            // Per-frame failures are noisy — ignore.
-          }
-        );
-
-        if (cancelled) {
-          await scanner.stop().catch(() => {});
-          return;
+        const devices = await Html5Qrcode.getCameras();
+        if (cancelled) return;
+        if (devices && devices.length > 0) {
+          setCameras(devices);
+          const sorted = [...devices].sort(
+            (a, b) => getCameraScore(b.label) - getCameraScore(a.label),
+          );
+          best = sorted[0]?.id ?? null;
         }
-
-        // Query cameras after successful initialization (ensures permission is granted and labels are visible)
-        try {
-          const devices = await Html5Qrcode.getCameras();
-          if (devices && devices.length > 0) {
-            setCameras(devices);
-
-            // Find the best primary rear camera
-            const sortedDevices = [...devices].sort((a, b) => getCameraScore(b.label) - getCameraScore(a.label));
-            const bestCamera = sortedDevices[0];
-
-            if (bestCamera) {
-              let runningDeviceId: string | undefined;
-              try {
-                runningDeviceId = scanner.getRunningTrackSettings()?.deviceId;
-              } catch (e) {
-                console.warn('Failed to get running track settings', e);
-              }
-
-              // Only update state (and trigger restart) if the running camera is not already the best one
-              if (activeCameraId !== bestCamera.id) {
-                if (runningDeviceId && runningDeviceId === bestCamera.id) {
-                  // Silently align activeCameraId state without restarting
-                  setActiveCameraId(runningDeviceId);
-                } else {
-                  // Re-start with the best camera
-                  setActiveCameraId(bestCamera.id);
-                }
-              }
-            }
-          }
-        } catch (err) {
-          console.warn('Failed to query camera devices after startup', err);
-        }
-      } catch (err) {
-        scannerRef.current = null;
-        let msg = 'לא ניתן לפתוח מצלמה';
-        if (err instanceof Error) {
-          if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-            msg = 'גישה למצלמה נדחתה. יש לאשר הרשאת מצלמה בהגדרות הדפדפן עבור אתר זה.';
-          } else {
-            msg = `לא ניתן לפתוח מצלמה: ${err.message}`;
-          }
-        } else if (typeof err === 'string') {
-          msg = `לא ניתן לפתוח מצלמה: ${err}`;
-        }
-        setError(msg);
-      } finally {
-        setStarting(false);
+      } catch {
+        // Enumeration failed — fall back to facingMode: environment.
       }
+
+      if (cancelled) return;
+      setActiveCameraId(best);
+      await startScanner(best);
     };
 
-    void start();
+    void init();
 
     return () => {
       cancelled = true;
-      const scanner = scannerRef.current;
-      if (scanner) {
-        scanner
-          .stop()
-          .catch(() => {
-            /* ignore */
-          })
-          .finally(() => {
-            try {
-              scanner.clear();
-            } catch {
-              /* ignore */
-            }
-            scannerRef.current = null;
-          });
-      }
+      void stopScanner();
     };
-  }, [open, onDecoded, activeCameraId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   return (
     <Dialog
@@ -399,8 +400,11 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
               <IconButton
                 onClick={() => {
                   const currentIndex = cameras.findIndex((c) => c.id === activeCameraId);
-                  const nextIndex = (currentIndex + 1) % cameras.length;
-                  setActiveCameraId(cameras[nextIndex].id);
+                  const nextId = cameras[(currentIndex + 1) % cameras.length].id;
+                  setActiveCameraId(nextId);
+                  // Sequential restart: fully stops the old scanner before
+                  // starting the new one (startScanner awaits stopScanner).
+                  void startScanner(nextId);
                 }}
                 title="החלף מצלמה"
                 color="primary"
