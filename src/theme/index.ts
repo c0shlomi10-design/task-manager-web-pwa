@@ -7,18 +7,20 @@ export const URGENCY = {
   low: '#2FB39A',
 } as const;
 
-// פלטת זהב-טורקיז — נקודת שליטה אחת
-export const TURQUOISE = '#2DD4BF';
-export const TURQUOISE_LIGHT = '#7EEADD';
-export const TURQUOISE_DARK = '#0D9488';
-export const GOLD = '#D4AF37';
-export const GOLD_LIGHT = '#E9C46A';
+// פלטת זהב-טורקיז (בהשראת "מלכת מצרים") — זהב עשיר + טורקיז זוהר
+export const TURQUOISE = '#38C4DC';
+export const TURQUOISE_LIGHT = '#8FE4F4';
+export const TURQUOISE_DARK = '#0F94AC';
+export const GOLD = '#D9AE3E';
+export const GOLD_LIGHT = '#F0D078';
+export const GOLD_DARK = '#A87E1F';
 
-// גרדיאנט המבטא של "פוקוס היום"
-export const ACCENT_GRADIENT = `linear-gradient(150deg, ${TURQUOISE} 0%, ${TURQUOISE_DARK} 100%)`;
+// גרדיאנט המבטא — זהב מלכותי (כפתורים ראשיים, FAB)
+export const ACCENT_GRADIENT = `linear-gradient(150deg, ${GOLD_LIGHT} 0%, ${GOLD_DARK} 100%)`;
 export const ACCENT_GRADIENT_HOVER =
-  'linear-gradient(150deg, #28c2ae 0%, #0b8378 100%)';
-export const GOLD_GRADIENT = `linear-gradient(150deg, ${GOLD_LIGHT} 0%, ${GOLD} 100%)`;
+  'linear-gradient(150deg, #e3c260 0%, #8f6a17 100%)';
+// גרדיאנט טורקיז זוהר (טבעת התקדמות, הדגשות)
+export const TURQUOISE_GRADIENT = `linear-gradient(150deg, #4FD7EE 0%, #128FB0 100%)`;
 
 const fontStack = `'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
 
@@ -27,33 +29,35 @@ export const buildTheme = (mode: ThemeMode): Theme =>
     direction: 'rtl',
     palette: {
       mode,
+      // זהב מלכותי — הצבע הראשי (כפתורים, FAB)
       primary: {
+        main: GOLD,
+        light: GOLD_LIGHT,
+        dark: GOLD_DARK,
+        contrastText: '#241a04',
+      },
+      // טורקיז זוהר — הצבע המשני (הדגשות, קישורים)
+      secondary: {
         main: TURQUOISE,
         light: TURQUOISE_LIGHT,
         dark: TURQUOISE_DARK,
-        contrastText: '#04211d',
-      },
-      secondary: {
-        main: GOLD,
-        light: GOLD_LIGHT,
-        dark: '#B8912B',
-        contrastText: '#231a04',
+        contrastText: '#04262c',
       },
       success: { main: URGENCY.low },
       warning: { main: URGENCY.medium },
       error: { main: URGENCY.urgent },
       background:
         mode === 'light'
-          ? { default: '#f2faf8', paper: '#ffffff' }
-          : { default: '#0A1312', paper: '#101C1A' },
+          ? { default: '#FAF7EF', paper: '#ffffff' }
+          : { default: '#0F0D08', paper: '#171310' },
       text:
         mode === 'light'
-          ? { primary: '#172723', secondary: '#576964' }
-          : { primary: '#ECF6F3', secondary: '#8FA8A2' },
+          ? { primary: '#241F14', secondary: '#6B6250' }
+          : { primary: '#F4EDDC', secondary: '#A79E8A' },
       divider:
         mode === 'light'
-          ? alpha('#172723', 0.08)
-          : 'rgba(255,255,255,0.06)',
+          ? alpha('#241F14', 0.08)
+          : 'rgba(255, 235, 200, 0.08)',
     },
     shape: { borderRadius: 14 },
     typography: {
@@ -81,7 +85,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
             backgroundColor:
               theme.palette.mode === 'light'
                 ? alpha('#ffffff', 0.85)
-                : alpha('#101C1A', 0.85),
+                : alpha('#171310', 0.85),
             borderBottom: `1px solid ${theme.palette.divider}`,
           }),
         },
@@ -104,7 +108,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
             '&:hover': {
               boxShadow:
                 theme.palette.mode === 'light'
-                  ? '0 6px 24px -8px rgba(45, 212, 191, 0.22)'
+                  ? '0 6px 24px -8px rgba(217, 174, 62, 0.28)'
                   : '0 6px 24px -8px rgba(0,0,0,0.5)',
             },
           }),
@@ -116,7 +120,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
           root: { borderRadius: 12, paddingInline: 18, paddingBlock: 9 },
           containedPrimary: {
             background: ACCENT_GRADIENT,
-            color: '#04211d',
+            color: '#241a04',
             fontWeight: 800,
             '&:hover': { background: ACCENT_GRADIENT_HOVER },
           },
@@ -149,7 +153,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
         styleOverrides: {
           primary: {
             background: ACCENT_GRADIENT,
-            color: '#04211d',
+            color: '#241a04',
             '&:hover': { background: ACCENT_GRADIENT_HOVER },
           },
         },

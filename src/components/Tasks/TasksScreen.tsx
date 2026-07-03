@@ -371,7 +371,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                     width: '120px',
                     height: '120px',
                     borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(45,212,191,0.15), transparent 70%)',
+                    background: 'radial-gradient(circle, rgba(56,196,220,0.15), transparent 70%)',
                     filter: 'blur(20px)',
                     pointerEvents: 'none',
                   }} />
@@ -409,8 +409,8 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                         />
                         <defs>
                           <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#2DD4BF" />
-                            <stop offset="100%" stopColor="#0D9488" />
+                            <stop offset="0%" stopColor="#38C4DC" />
+                            <stop offset="100%" stopColor="#128FB0" />
                           </linearGradient>
                         </defs>
                       </svg>
@@ -450,7 +450,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                           משימות פעילות
                         </Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 700, color: '#2DD4BF' }}>
+                        <Typography variant="h6" sx={{ fontWeight: 700, color: '#38C4DC' }}>
                           {activeTodayCount}
                         </Typography>
                       </Box>
@@ -566,7 +566,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                             height: 8,
                             borderRadius: '50%',
                             bgcolor: isCurrentHour ? 'primary.main' : 'rgba(255,255,255,0.15)',
-                            border: isCurrentHour ? '2px solid rgba(45,212,191,0.3)' : 'none',
+                            border: isCurrentHour ? '2px solid rgba(56,196,220,0.3)' : 'none',
                             mt: 0.75,
                             zIndex: 1,
                           }} />
@@ -676,7 +676,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
             sx={{
               width: 60,
               height: 60,
-              boxShadow: '0 10px 30px -8px rgba(45,212,191,0.5)',
+              boxShadow: '0 10px 30px -8px rgba(217,174,62,0.45)',
             }}
             aria-label="הוסף משימה"
           >
@@ -806,7 +806,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
             icon={<InboxRoundedIcon />}
             value={counts.all}
             label="פעילות"
-            color="#2DD4BF"
+            color="#38C4DC"
             onClick={() => setFilter('all')}
             active={filter === 'all'}
           />
@@ -814,7 +814,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
             icon={<TodayRoundedIcon />}
             value={counts.today}
             label="להיום"
-            color="#D4AF37"
+            color="#D9AE3E"
             onClick={() => setFilter('today')}
             active={filter === 'today'}
           />
@@ -974,7 +974,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
           sx={{
             width: 60,
             height: 60,
-            boxShadow: '0 10px 30px -8px rgba(45,212,191,0.5)',
+            boxShadow: '0 10px 30px -8px rgba(217,174,62,0.45)',
           }}
           aria-label="הוסף משימה"
         >

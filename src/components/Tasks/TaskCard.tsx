@@ -139,11 +139,11 @@ export const TaskCard = ({
                   label="להיום"
                   size="small"
                   sx={{
-                    backgroundColor: alpha('#D4AF37', 0.18),
-                    color: '#D4AF37',
+                    backgroundColor: alpha('#D9AE3E', 0.18),
+                    color: '#D9AE3E',
                     fontWeight: 600,
                     height: 24,
-                    '& .MuiChip-icon': { color: '#D4AF37', mr: 0.3, ml: 0 },
+                    '& .MuiChip-icon': { color: '#D9AE3E', mr: 0.3, ml: 0 },
                   }}
                 />
               )}
@@ -179,11 +179,11 @@ export const TaskCard = ({
                       label={label}
                       size="small"
                       sx={{
-                        backgroundColor: alpha('#2DD4BF', 0.16),
-                        color: '#7EEADD',
+                        backgroundColor: alpha('#38C4DC', 0.16),
+                        color: '#8FE4F4',
                         fontWeight: 600,
                         height: 24,
-                        '& .MuiChip-icon': { color: '#2DD4BF', mr: 0.3, ml: 0 },
+                        '& .MuiChip-icon': { color: '#38C4DC', mr: 0.3, ml: 0 },
                       }}
                     />
                   </Tooltip>
@@ -198,7 +198,7 @@ export const TaskCard = ({
               <IconButton
                 size="small"
                 onClick={() => onToggleToday(task)}
-                sx={{ color: task.isToday ? '#D4AF37' : 'text.secondary' }}
+                sx={{ color: task.isToday ? '#D9AE3E' : 'text.secondary' }}
               >
                 {task.isToday ? (
                   <StarRoundedIcon fontSize="small" />
