@@ -15,6 +15,8 @@ import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
 import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
+import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined';
+import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { CSSProperties } from 'react';
@@ -171,17 +173,42 @@ export const ServiceCallCard = ({
               )}
 
               {call.notes && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    mt: 0.25,
-                    color: 'text.secondary',
-                    whiteSpace: 'pre-wrap',
-                    wordBreak: 'break-word',
-                  }}
-                >
-                  {call.notes}
-                </Typography>
+                <Stack direction="row" spacing={0.5} alignItems="flex-start">
+                  <PrintOutlinedIcon
+                    fontSize="small"
+                    sx={{ color: 'text.secondary', mt: 0.2 }}
+                  />
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary',
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                    }}
+                  >
+                    {call.notes}
+                  </Typography>
+                </Stack>
+              )}
+
+              {call.fault && (
+                <Stack direction="row" spacing={0.5} alignItems="flex-start">
+                  <BuildOutlinedIcon
+                    fontSize="small"
+                    sx={{ color: 'warning.main', mt: 0.2 }}
+                  />
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.primary',
+                      fontWeight: 500,
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                    }}
+                  >
+                    {call.fault}
+                  </Typography>
+                </Stack>
               )}
             </Stack>
           </Box>

@@ -8,7 +8,7 @@ export const URGENCY_LABELS_HE: Record<Urgency, string> = {
 
 export const URGENCY_COLORS: Record<Urgency, string> = {
   low: '#4CB38A',
-  medium: '#D99A3A',
+  medium: '#D4AF37',
   urgent: '#E5564E',
 };
 

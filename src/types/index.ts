@@ -98,7 +98,10 @@ export interface ServiceCall {
   address: string;
   phone: string;
   scheduledTime?: string | null;
+  /** פרטי המכשיר (לשעבר "הערות") */
   notes?: string;
+  /** מהות התקלה */
+  fault?: string;
   status: ServiceCallStatus;
   order: number;
   createdAt?: string;
@@ -113,6 +116,7 @@ export interface ServiceCallCreate {
   phone: string;
   scheduledTime?: string | null;
   notes?: string;
+  fault?: string;
 }
 
 export type ServiceCallUpdate = Partial<Omit<ServiceCallCreate, 'serviceCallId'>> & {

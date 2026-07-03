@@ -18,13 +18,17 @@ import {
   Tab,
   Tabs,
   TextField,
+  Tooltip,
   Typography,
   alpha,
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { useEffect, useMemo, useState } from 'react';
-import { PROJECTS, DEFAULT_PROJECT } from '@/constants/projects';
+import { DEFAULT_PROJECT } from '@/constants/projects';
+import { useProjectsStore } from '@/store/projectsStore';
+import { ManageProjectsDialog } from './ManageProjectsDialog';
 import { URGENCY_LABELS_HE } from '@/constants/urgency';
 import type { Reminder, Task, TaskCreate, Urgency } from '@/types';
 import { splitDescriptionAndMeta, embedMetaInDescription } from '@/utils/taskMeta';
@@ -52,6 +56,8 @@ interface Props {
   onSubmit: (body: TaskCreate) => Promise<void>;
   allTasks?: Task[];
   editingTask?: Task | null;
+  /** ברירת המחדל של מתג "להיום" במשימה חדשה (למשל true כשנפתח מטאב היום) */
+  defaultIsToday?: boolean;
 }
 
 const NO_PARENT_VALUE = '__none__';
@@ -63,8 +69,11 @@ export const AddTaskDialog = ({
   onSubmit,
   allTasks = [],
   editingTask = null,
+  defaultIsToday = false,
 }: Props) => {
   const isEdit = Boolean(editingTask);
+  const { projects } = useProjectsStore();
+  const [manageOpen, setManageOpen] = useState(false);
 
   const [tab, setTab] = useState(0);
   const [title, setTitle] = useState('');
@@ -110,7 +119,7 @@ export const AddTaskDialog = ({
         setDescription('');
         setProject(DEFAULT_PROJECT);
         setUrgency('medium');
-        setIsToday(false);
+        setIsToday(defaultIsToday);
         setParentId(NO_PARENT_VALUE);
         setReminderEnabled(false);
         setReminderTime('09:00');
@@ -122,7 +131,7 @@ export const AddTaskDialog = ({
       setSubmitting(false);
       setError(null);
     }
-  }, [open, editingTask]);
+  }, [open, editingTask, defaultIsToday]);
 
   const parentOptions = useMemo(
     () =>
@@ -226,6 +235,7 @@ export const AddTaskDialog = ({
   };
 
   return (
+    <>
     <Dialog
       open={open}
       onClose={submitting ? undefined : onClose}
@@ -294,21 +304,37 @@ export const AddTaskDialog = ({
             />
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <FormControl fullWidth disabled={submitting}>
-                <InputLabel id="project-label">פרויקט</InputLabel>
-                <Select
-                  labelId="project-label"
-                  label="פרויקט"
-                  value={project}
-                  onChange={(e) => setProject(e.target.value)}
-                >
-                  {PROJECTS.map((p) => (
-                    <MenuItem key={p} value={p}>
-                      {p}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <Stack direction="row" spacing={0.5} alignItems="center" sx={{ width: '100%' }}>
+                <FormControl fullWidth disabled={submitting}>
+                  <InputLabel id="project-label">פרויקט</InputLabel>
+                  <Select
+                    labelId="project-label"
+                    label="פרויקט"
+                    value={project}
+                    onChange={(e) => setProject(e.target.value)}
+                  >
+                    {/* פרויקט של משימה ישנה שכבר לא ברשימה — עדיין מוצג */}
+                    {!projects.includes(project) && project && (
+                      <MenuItem value={project}>{project}</MenuItem>
+                    )}
+                    {projects.map((p) => (
+                      <MenuItem key={p} value={p}>
+                        {p}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+                <Tooltip title="נהל פרויקטים">
+                  <IconButton
+                    onClick={() => setManageOpen(true)}
+                    disabled={submitting}
+                    size="small"
+                    sx={{ color: 'text.secondary', flexShrink: 0 }}
+                  >
+                    <SettingsOutlinedIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Stack>
 
               <FormControl fullWidth disabled={submitting}>
                 <InputLabel id="urgency-label">דחיפות</InputLabel>
@@ -474,7 +500,7 @@ export const AddTaskDialog = ({
                               '& .MuiChip-label': { px: 0 },
                               transition: 'all 0.2s',
                               ...(selected && {
-                                boxShadow: '0 4px 10px -2px rgba(99,102,241,0.4)',
+                                boxShadow: '0 4px 10px -2px rgba(45,212,191,0.4)',
                               }),
                             }}
                           />
@@ -524,5 +550,8 @@ export const AddTaskDialog = ({
         </Button>
       </DialogActions>
     </Dialog>
+
+    <ManageProjectsDialog open={manageOpen} onClose={() => setManageOpen(false)} />
+    </>
   );
 };

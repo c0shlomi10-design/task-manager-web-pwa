@@ -46,6 +46,7 @@ export const ServiceCallForm = ({
   const [phone, setPhone] = useState('');
   const [scheduledTime, setScheduledTime] = useState('');
   const [notes, setNotes] = useState('');
+  const [fault, setFault] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,6 +59,7 @@ export const ServiceCallForm = ({
       setPhone(editingCall.phone ?? '');
       setScheduledTime(editingCall.scheduledTime ?? '');
       setNotes(editingCall.notes ?? '');
+      setFault(editingCall.fault ?? '');
     } else {
       setServiceCallId(
         prefillServiceCallId != null ? String(prefillServiceCallId) : '',
@@ -67,6 +69,7 @@ export const ServiceCallForm = ({
       setPhone('');
       setScheduledTime('');
       setNotes(prefillNotes ?? '');
+      setFault('');
     }
     setSubmitting(false);
     setError(null);
@@ -95,6 +98,7 @@ export const ServiceCallForm = ({
           phone: phone.trim(),
           scheduledTime: scheduledTime.trim() || null,
           notes: notes.trim(),
+          fault: fault.trim(),
         };
         await onSubmit(body, true);
       } else {
@@ -105,6 +109,7 @@ export const ServiceCallForm = ({
           phone: phone.trim(),
           scheduledTime: scheduledTime.trim() || null,
           notes: notes.trim(),
+          fault: fault.trim(),
         };
         await onSubmit(body, false);
       }
@@ -195,7 +200,7 @@ export const ServiceCallForm = ({
           />
 
           <TextField
-            label="הערות"
+            label="מכשיר"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             disabled={submitting}
@@ -203,6 +208,19 @@ export const ServiceCallForm = ({
             multiline
             minRows={2}
             maxRows={5}
+            placeholder="דגם / מספר סידורי"
+          />
+
+          <TextField
+            label="מהות התקלה"
+            value={fault}
+            onChange={(e) => setFault(e.target.value)}
+            disabled={submitting}
+            fullWidth
+            multiline
+            minRows={2}
+            maxRows={5}
+            placeholder="תיאור התקלה שדווחה"
           />
 
           {error && <Alert severity="error">{error}</Alert>}

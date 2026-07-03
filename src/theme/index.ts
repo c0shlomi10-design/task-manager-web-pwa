@@ -3,14 +3,22 @@ import type { ThemeMode } from '@/types';
 
 export const URGENCY = {
   urgent: '#E5564E',
-  medium: '#D99A3A',
-  low: '#4CB38A',
+  medium: '#D9A03A',
+  low: '#2FB39A',
 } as const;
 
-// גרדיאנט המבטא של "פוקוס היום" — נקודת שליטה אחת
-export const ACCENT_GRADIENT = 'linear-gradient(150deg, #6F9BFF 0%, #4A6FE0 100%)';
+// פלטת זהב-טורקיז — נקודת שליטה אחת
+export const TURQUOISE = '#2DD4BF';
+export const TURQUOISE_LIGHT = '#7EEADD';
+export const TURQUOISE_DARK = '#0D9488';
+export const GOLD = '#D4AF37';
+export const GOLD_LIGHT = '#E9C46A';
+
+// גרדיאנט המבטא של "פוקוס היום"
+export const ACCENT_GRADIENT = `linear-gradient(150deg, ${TURQUOISE} 0%, ${TURQUOISE_DARK} 100%)`;
 export const ACCENT_GRADIENT_HOVER =
-  'linear-gradient(150deg, #5d8cff 0%, #3a5fd4 100%)';
+  'linear-gradient(150deg, #28c2ae 0%, #0b8378 100%)';
+export const GOLD_GRADIENT = `linear-gradient(150deg, ${GOLD_LIGHT} 0%, ${GOLD} 100%)`;
 
 const fontStack = `'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
 
@@ -20,29 +28,31 @@ export const buildTheme = (mode: ThemeMode): Theme =>
     palette: {
       mode,
       primary: {
-        main: '#6F9BFF',
-        light: '#A8C1FF',
-        dark: '#4A6FE0',
-        contrastText: '#06122e',
+        main: TURQUOISE,
+        light: TURQUOISE_LIGHT,
+        dark: TURQUOISE_DARK,
+        contrastText: '#04211d',
       },
       secondary: {
-        main: '#A8C1FF',
-        contrastText: '#06122e',
+        main: GOLD,
+        light: GOLD_LIGHT,
+        dark: '#B8912B',
+        contrastText: '#231a04',
       },
       success: { main: URGENCY.low },
       warning: { main: URGENCY.medium },
       error: { main: URGENCY.urgent },
       background:
         mode === 'light'
-          ? { default: '#f5f7ff', paper: '#ffffff' }
-          : { default: '#0A0D17', paper: '#121624' },
+          ? { default: '#f2faf8', paper: '#ffffff' }
+          : { default: '#0A1312', paper: '#101C1A' },
       text:
         mode === 'light'
-          ? { primary: '#1a1d2e', secondary: '#5b6072' }
-          : { primary: '#EEF1F8', secondary: '#8B93AB' },
+          ? { primary: '#172723', secondary: '#576964' }
+          : { primary: '#ECF6F3', secondary: '#8FA8A2' },
       divider:
         mode === 'light'
-          ? alpha('#1a1d2e', 0.08)
+          ? alpha('#172723', 0.08)
           : 'rgba(255,255,255,0.06)',
     },
     shape: { borderRadius: 14 },
@@ -71,7 +81,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
             backgroundColor:
               theme.palette.mode === 'light'
                 ? alpha('#ffffff', 0.85)
-                : alpha('#121624', 0.85),
+                : alpha('#101C1A', 0.85),
             borderBottom: `1px solid ${theme.palette.divider}`,
           }),
         },
@@ -94,7 +104,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
             '&:hover': {
               boxShadow:
                 theme.palette.mode === 'light'
-                  ? '0 6px 24px -8px rgba(99, 102, 241, 0.18)'
+                  ? '0 6px 24px -8px rgba(45, 212, 191, 0.22)'
                   : '0 6px 24px -8px rgba(0,0,0,0.5)',
             },
           }),
@@ -106,7 +116,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
           root: { borderRadius: 12, paddingInline: 18, paddingBlock: 9 },
           containedPrimary: {
             background: ACCENT_GRADIENT,
-            color: '#06122e',
+            color: '#04211d',
             fontWeight: 800,
             '&:hover': { background: ACCENT_GRADIENT_HOVER },
           },
@@ -139,7 +149,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
         styleOverrides: {
           primary: {
             background: ACCENT_GRADIENT,
-            color: '#06122e',
+            color: '#04211d',
             '&:hover': { background: ACCENT_GRADIENT_HOVER },
           },
         },

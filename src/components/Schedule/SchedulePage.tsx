@@ -325,9 +325,7 @@ export const SchedulePage = ({ themeMode, onToggleTheme }: Props) => {
         editingCall={editingCall}
         prefillServiceCallId={prefillId}
         prefillCustomer={prefillFromQR?.customer ?? null}
-        prefillNotes={
-          prefillFromQR?.machine ? `מכשיר: ${prefillFromQR.machine}` : null
-        }
+        prefillNotes={prefillFromQR?.machine ?? null}
         onSubmit={handleFormSubmit}
       />
 

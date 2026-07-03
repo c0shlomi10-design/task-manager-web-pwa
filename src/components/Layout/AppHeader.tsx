@@ -156,7 +156,7 @@ export const AppHeader = ({
                 background: ACCENT_GRADIENT,
                 color: '#06122e',
                 fontWeight: 700,
-                boxShadow: '0 4px 12px -2px rgba(111,155,255,0.3)',
+                boxShadow: '0 4px 12px -2px rgba(45,212,191,0.3)',
                 '&:hover': {
                   background: ACCENT_GRADIENT,
                   opacity: 0.9,

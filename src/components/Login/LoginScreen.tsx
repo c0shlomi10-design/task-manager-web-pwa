@@ -70,7 +70,7 @@ export const LoginScreen = () => {
           width: '55vw',
           height: '55vw',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(111,155,255,0.18), transparent 70%)',
+          background: 'radial-gradient(circle, rgba(45,212,191,0.18), transparent 70%)',
           filter: 'blur(60px)',
           pointerEvents: 'none',
         },
@@ -98,7 +98,7 @@ export const LoginScreen = () => {
               bgcolor: 'rgba(18,22,36,0.85)',
               backdropFilter: 'blur(16px)',
               boxShadow:
-                '0 20px 60px -20px rgba(0,0,0,0.6), 0 8px 24px -10px rgba(111,155,255,0.12)',
+                '0 20px 60px -20px rgba(0,0,0,0.6), 0 8px 24px -10px rgba(45,212,191,0.12)',
               overflow: 'hidden',
               position: 'relative',
             }}
@@ -126,7 +126,7 @@ export const LoginScreen = () => {
                   justifyContent: 'center',
                   background: ACCENT_GRADIENT,
                   color: '#06122e',
-                  boxShadow: '0 8px 24px -8px rgba(111,155,255,0.4)',
+                  boxShadow: '0 8px 24px -8px rgba(45,212,191,0.4)',
                 }}
               >
                 <TaskAltRoundedIcon sx={{ fontSize: 36 }} />
