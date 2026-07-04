@@ -662,16 +662,16 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
           <Box sx={{ height: { xs: 144, sm: 96 } }} />
         </Container>
 
-        {/* Floating action buttons Stack (Voice Input and Add Task FAB) */}
-        <Stack
-          direction="row"
-          spacing={1.5}
-          alignItems="center"
+        {/* Floating action buttons container (Voice Input and Add Task FAB) */}
+        <Box
           sx={{
             position: 'fixed',
             bottom: { xs: 76, sm: 28 },
             left: { xs: 20, sm: 28 },
             zIndex: (t) => t.zIndex.speedDial,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
           }}
         >
           <VoiceTaskButton
@@ -722,7 +722,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
           >
             <AddRoundedIcon sx={{ fontSize: 30 }} />
           </Fab>
-        </Stack>
+        </Box>
 
         <AddTaskDialog
           open={dialogOpen}
@@ -961,15 +961,15 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
       {/* Floating Action Buttons container (voice button + add task FAB)
           RTL: place on the LEFT visually for thumb reach with right hand
           (Hebrew users typically expect actions on the left in RTL layouts) */}
-      <Stack
-        direction="row"
-        spacing={1.5}
-        alignItems="center"
+      <Box
         sx={{
           position: 'fixed',
           bottom: { xs: 76, sm: 28 }, // Elevated bottom position to float above BottomNavigation bar on mobile
           left: { xs: 20, sm: 28 },
           zIndex: (t) => t.zIndex.speedDial,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
         }}
       >
         <VoiceTaskButton
@@ -1020,7 +1020,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
         >
           <AddRoundedIcon sx={{ fontSize: 30 }} />
         </Fab>
-      </Stack>
+      </Box>
 
       <AddTaskDialog
         open={dialogOpen}
