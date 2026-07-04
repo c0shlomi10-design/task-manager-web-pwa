@@ -57,7 +57,7 @@ export const LoginScreen = () => {
         minHeight: '100vh',
         display: 'flex',
         alignItems: 'center',
-        background: '#0F0D08',
+        background: '#0A0F10',
         py: 4,
         position: 'relative',
         overflow: 'hidden',
@@ -95,7 +95,7 @@ export const LoginScreen = () => {
               p: { xs: 3, sm: 4.5 },
               borderRadius: 4,
               border: '1px solid rgba(255,255,255,0.06)',
-              bgcolor: 'rgba(23,19,16,0.85)',
+              bgcolor: 'rgba(17,23,25,0.85)',
               backdropFilter: 'blur(16px)',
               boxShadow:
                 '0 20px 60px -20px rgba(0,0,0,0.6), 0 8px 24px -10px rgba(56,196,220,0.12)',

@@ -285,6 +285,12 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
     return todayTasks.filter(t => !t.reminder?.enabled || !t.reminder?.time);
   }, [todayTasks]);
 
+  // משימות פעילות שלא סומנו "להיום" — מוצגות בטאב היום כדי שלא "ייעלמו",
+  // עם כוכב להוספה מהירה ליום הנוכחי.
+  const otherActiveTasks = useMemo(() => {
+    return tasks.filter(t => t.status === 'active' && !t.isToday);
+  }, [tasks]);
+
   const scheduledTasks = useMemo(() => {
     return todayTasks.filter(t => t.reminder?.enabled && t.reminder?.time);
   }, [todayTasks]);
@@ -363,7 +369,16 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
               {/* Column 1: Progress ring, Stats, Unscheduled Tasks */}
               <Stack spacing={3}>
                 {/* Progress Ring Hero Card */}
-                <Card sx={{ p: 3, borderRadius: 4, position: 'relative', overflow: 'hidden' }}>
+                <Card
+                  sx={{
+                    p: 3,
+                    borderRadius: 4,
+                    position: 'relative',
+                    overflow: 'hidden',
+                    border: '1px solid rgba(56,196,220,0.25)',
+                    boxShadow: '0 8px 32px -12px rgba(56,196,220,0.35)',
+                  }}
+                >
                   <Box sx={{
                     position: 'absolute',
                     top: '-40px',
@@ -405,6 +420,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                           transform="rotate(-90 70 70)"
                           style={{
                             transition: 'stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
+                            filter: 'drop-shadow(0 0 6px rgba(56,196,220,0.65))',
                           }}
                         />
                         <defs>
@@ -490,6 +506,30 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                     </Stack>
                   )}
                 </Card>
+
+                {/* Other active tasks — not marked for today */}
+                {otherActiveTasks.length > 0 && (
+                  <Card sx={{ p: 2.5, borderRadius: 4 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <span>🗂️</span> עוד משימות פעילות ({otherActiveTasks.length})
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+                      לחץ על הכוכב ⭐ כדי להוסיף אותן להיום
+                    </Typography>
+                    <Stack spacing={1.25}>
+                      {otherActiveTasks.map(task => (
+                        <TaskCard
+                          key={task.id}
+                          task={task}
+                          onToggleDone={handleToggleDone}
+                          onToggleToday={handleToggleToday}
+                          onDelete={handleDelete}
+                          onEdit={handleEdit}
+                        />
+                      ))}
+                    </Stack>
+                  </Card>
+                )}
               </Stack>
 
               {/* Column 2: Timeline "סדר היום" */}

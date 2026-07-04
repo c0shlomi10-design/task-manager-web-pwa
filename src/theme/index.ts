@@ -50,18 +50,19 @@ export const buildTheme = (mode: ThemeMode): Theme =>
       success: { main: URGENCY.low },
       warning: { main: URGENCY.medium },
       error: { main: URGENCY.urgent },
+      // רקע כהה בגוון טורקיז-פחם (קריר) — הזהב בולט עליו והטורקיז "חי" בו
       background:
         mode === 'light'
-          ? { default: '#FAF7EF', paper: '#ffffff' }
-          : { default: '#0F0D08', paper: '#171310' },
+          ? { default: '#F4F9F8', paper: '#ffffff' }
+          : { default: '#0A0F10', paper: '#111719' },
       text:
         mode === 'light'
-          ? { primary: '#241F14', secondary: '#6B6250' }
-          : { primary: '#F4EDDC', secondary: '#A79E8A' },
+          ? { primary: '#1A2426', secondary: '#5A6B69' }
+          : { primary: '#EDF4F2', secondary: '#92A7A5' },
       divider:
         mode === 'light'
-          ? alpha('#241F14', 0.08)
-          : 'rgba(255, 235, 200, 0.08)',
+          ? alpha('#1A2426', 0.08)
+          : 'rgba(140, 210, 220, 0.08)',
     },
     shape: { borderRadius: 14 },
     typography: {
@@ -76,6 +77,9 @@ export const buildTheme = (mode: ThemeMode): Theme =>
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          // color-scheme מיישר את הווידג'טים הילידיים (אייקוני שעון/לוח־שנה
+          // בשדות time/date) עם מצב התצוגה — בלעדיו הם שחורים על רקע כהה.
+          ':root': { colorScheme: mode },
           body: {
             fontFamily: fontStack,
           },
@@ -89,7 +93,7 @@ export const buildTheme = (mode: ThemeMode): Theme =>
             backgroundColor:
               theme.palette.mode === 'light'
                 ? alpha('#ffffff', 0.85)
-                : alpha('#171310', 0.85),
+                : alpha('#111719', 0.85),
             borderBottom: `1px solid ${theme.palette.divider}`,
           }),
         },
