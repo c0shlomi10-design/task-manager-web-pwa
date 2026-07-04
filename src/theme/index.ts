@@ -8,9 +8,9 @@ export const URGENCY = {
 } as const;
 
 // פלטת זהב-טורקיז (בהשראת "מלכת מצרים") — זהב עשיר + טורקיז זוהר
-export const TURQUOISE = '#49B0D9';
-export const TURQUOISE_LIGHT = '#71B1CD';
-export const TURQUOISE_DARK = '#125272';
+export const TURQUOISE = '#00E0FF';
+export const TURQUOISE_LIGHT = '#80EFFF';
+export const TURQUOISE_DARK = '#006C8E';
 // זהב מתכתי — גוונות ענבר-ברונזה עמוקים, לא צהוב שטוח
 export const GOLD = '#F2B13D';
 export const GOLD_LIGHT = '#FDEBCB';
@@ -24,7 +24,7 @@ export const ACCENT_GRADIENT =
 export const ACCENT_GRADIENT_HOVER =
   'linear-gradient(160deg, #fcdcb0, #e0a02f 45%, #a87337)';
 // גרדיאנט טורקיז זוהר (טבעת התקדמות, הדגשות)
-export const TURQUOISE_GRADIENT = 'linear-gradient(150deg, #4FB1D6, #125272)';
+export const TURQUOISE_GRADIENT = 'linear-gradient(150deg, #00E0FF, #006C8E)';
 
 const fontStack = `'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
 

@@ -70,7 +70,7 @@ export const LoginScreen = () => {
           width: '55vw',
           height: '55vw',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(73,176,217,0.18), transparent 70%)',
+          background: 'radial-gradient(circle, rgba(0,224,255,0.18), transparent 70%)',
           filter: 'blur(60px)',
           pointerEvents: 'none',
         },
@@ -98,7 +98,7 @@ export const LoginScreen = () => {
               bgcolor: 'rgba(17,23,25,0.85)',
               backdropFilter: 'blur(16px)',
               boxShadow:
-                '0 20px 60px -20px rgba(0,0,0,0.6), 0 8px 24px -10px rgba(73,176,217,0.12)',
+                '0 20px 60px -20px rgba(0,0,0,0.6), 0 8px 24px -10px rgba(0,224,255,0.12)',
               overflow: 'hidden',
               position: 'relative',
             }}

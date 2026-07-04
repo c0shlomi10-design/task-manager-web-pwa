@@ -179,11 +179,11 @@ export const TaskCard = ({
                       label={label}
                       size="small"
                       sx={{
-                        backgroundColor: alpha('#49B0D9', 0.16),
-                        color: '#71B1CD',
+                        backgroundColor: alpha('#00E0FF', 0.16),
+                        color: '#80EFFF',
                         fontWeight: 600,
                         height: 24,
-                        '& .MuiChip-icon': { color: '#49B0D9', mr: 0.3, ml: 0 },
+                        '& .MuiChip-icon': { color: '#00E0FF', mr: 0.3, ml: 0 },
                       }}
                     />
                   </Tooltip>
