@@ -500,7 +500,7 @@ export const AddTaskDialog = ({
                               '& .MuiChip-label': { px: 0 },
                               transition: 'all 0.2s',
                               ...(selected && {
-                                boxShadow: '0 4px 10px -2px rgba(217,174,62,0.4)',
+                                boxShadow: '0 4px 10px -2px rgba(201,150,43,0.4)',
                               }),
                             }}
                           />

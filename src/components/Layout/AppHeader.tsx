@@ -78,7 +78,7 @@ export const AppHeader = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#06122e',
+              color: '#241a04',
             }}
           >
             <TaskAltRoundedIcon fontSize="small" />
@@ -154,9 +154,9 @@ export const AppHeader = ({
                 px: 2,
                 height: 38,
                 background: ACCENT_GRADIENT,
-                color: '#06122e',
+                color: '#241a04',
                 fontWeight: 700,
-                boxShadow: '0 4px 12px -2px rgba(217,174,62,0.35)',
+                boxShadow: '0 4px 12px -2px rgba(201,150,43,0.35)',
                 '&:hover': {
                   background: ACCENT_GRADIENT,
                   opacity: 0.9,
@@ -213,7 +213,7 @@ export const AppHeader = ({
               bgcolor: 'primary.main',
               fontWeight: 700,
               fontSize: 16,
-              color: '#06122e',
+              color: '#241a04',
             }}
           >
             {initial}

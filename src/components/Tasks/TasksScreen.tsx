@@ -676,7 +676,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
             sx={{
               width: 60,
               height: 60,
-              boxShadow: '0 10px 30px -8px rgba(217,174,62,0.45)',
+              boxShadow: '0 10px 30px -8px rgba(201,150,43,0.45)',
             }}
             aria-label="הוסף משימה"
           >
@@ -814,7 +814,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
             icon={<TodayRoundedIcon />}
             value={counts.today}
             label="להיום"
-            color="#D9AE3E"
+            color="#C9962B"
             onClick={() => setFilter('today')}
             active={filter === 'today'}
           />
@@ -974,7 +974,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
           sx={{
             width: 60,
             height: 60,
-            boxShadow: '0 10px 30px -8px rgba(217,174,62,0.45)',
+            boxShadow: '0 10px 30px -8px rgba(201,150,43,0.45)',
           }}
           aria-label="הוסף משימה"
         >
