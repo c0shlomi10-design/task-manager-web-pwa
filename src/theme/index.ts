@@ -80,6 +80,9 @@ export const buildTheme = (mode: ThemeMode): Theme =>
           // color-scheme מיישר את הווידג'טים הילידיים (אייקוני שעון/לוח־שנה
           // בשדות time/date) עם מצב התצוגה — בלעדיו הם שחורים על רקע כהה.
           ':root': { colorScheme: mode },
+          // רשת ביטחון: אם רכיב כלשהו רחב מדי במובייל, גלילה אופקית
+          // תיחסם במקום לגלוש ולחתוך את ההדר בקצה המסך.
+          'html, body': { overflowX: 'hidden' },
           body: {
             fontFamily: fontStack,
           },

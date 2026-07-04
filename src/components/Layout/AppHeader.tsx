@@ -61,39 +61,55 @@ export const AppHeader = ({
 
   return (
     <AppBar position="sticky">
-      <Toolbar sx={{ gap: 1, minHeight: { xs: 60, sm: 68 } }}>
+      <Toolbar
+        sx={{
+          gap: { xs: 0.5, sm: 1 },
+          minHeight: { xs: 56, sm: 68 },
+          px: { xs: 1, sm: 2 },
+        }}
+      >
         {/* Right side in RTL: Logo & App Title */}
         <Stack
           direction="row"
           alignItems="center"
-          spacing={1.2}
-          sx={{ flex: isDesktop ? '0 0 auto' : 1 }}
+          spacing={{ xs: 0.75, sm: 1.2 }}
+          sx={{ flex: isDesktop ? '0 0 auto' : 1, minWidth: 0 }}
         >
           <Box
             sx={{
-              width: 38,
-              height: 38,
+              width: { xs: 32, sm: 38 },
+              height: { xs: 32, sm: 38 },
               borderRadius: '13px',
               background: ACCENT_GRADIENT,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#241a04',
+              flexShrink: 0,
             }}
           >
             <TaskAltRoundedIcon fontSize="small" />
           </Box>
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               variant="h6"
-              sx={{ fontWeight: 700, lineHeight: 1.1 }}
+              noWrap
+              sx={{
+                fontWeight: 700,
+                lineHeight: 1.1,
+                fontSize: { xs: '1rem', sm: '1.25rem' },
+              }}
             >
               מנהל משימות
             </Typography>
             {user && (
               <Typography
                 variant="caption"
-                sx={{ color: 'text.secondary', display: 'block' }}
+                noWrap
+                sx={{
+                  color: 'text.secondary',
+                  display: { xs: 'none', sm: 'block' },
+                }}
               >
                 שלום, {user.display_name || user.email}
               </Typography>
@@ -142,7 +158,12 @@ export const AppHeader = ({
         )}
 
         {/* Left side in RTL: Actions and User Avatar */}
-        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={{ xs: 0, sm: 0.5 }}
+          sx={{ flexShrink: 0 }}
+        >
           {isDesktop && onAddTask && (
             <Button
               variant="contained"
@@ -172,9 +193,10 @@ export const AppHeader = ({
               <IconButton
                 onClick={onRefresh}
                 disabled={refreshing}
-                size="medium"
+                size={isDesktop ? 'medium' : 'small'}
               >
                 <RefreshRoundedIcon
+                  fontSize={isDesktop ? 'medium' : 'small'}
                   sx={{
                     animation: refreshing
                       ? 'spin 0.9s linear infinite'
@@ -190,29 +212,33 @@ export const AppHeader = ({
           </Tooltip>
 
           <Tooltip title={mode === 'light' ? 'מצב כהה' : 'מצב בהיר'}>
-            <IconButton onClick={onToggleMode} size="medium">
+            <IconButton onClick={onToggleMode} size={isDesktop ? 'medium' : 'small'}>
               {mode === 'light' ? (
-                <DarkModeRoundedIcon />
+                <DarkModeRoundedIcon fontSize={isDesktop ? 'medium' : 'small'} />
               ) : (
-                <LightModeRoundedIcon />
+                <LightModeRoundedIcon fontSize={isDesktop ? 'medium' : 'small'} />
               )}
             </IconButton>
           </Tooltip>
 
           <Tooltip title="התנתק">
-            <IconButton onClick={onLogout} size="medium" color="error">
-              <LogoutRoundedIcon />
+            <IconButton
+              onClick={onLogout}
+              size={isDesktop ? 'medium' : 'small'}
+              color="error"
+            >
+              <LogoutRoundedIcon fontSize={isDesktop ? 'medium' : 'small'} />
             </IconButton>
           </Tooltip>
 
           <Avatar
             sx={{
               ml: 0.5,
-              width: 36,
-              height: 36,
+              width: { xs: 30, sm: 36 },
+              height: { xs: 30, sm: 36 },
+              fontSize: { xs: 14, sm: 16 },
               bgcolor: 'primary.main',
               fontWeight: 700,
-              fontSize: 16,
               color: '#241a04',
             }}
           >
