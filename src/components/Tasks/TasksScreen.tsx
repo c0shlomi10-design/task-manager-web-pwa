@@ -450,7 +450,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                     </Box>
 
                     {/* Stats & Description - column format */}
-                    <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 2 }, width: '100%', alignItems: { xs: 'flex-start', sm: 'center' } }}>
+                    <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 2 }, width: { xs: 'auto', sm: '100%' }, alignItems: { xs: 'flex-start', sm: 'center' } }}>
                       <Box sx={{ width: '100%', textAlign: { xs: 'right', sm: 'center' } }}>
                         <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.25, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
                           הפוקוס שלי היום
