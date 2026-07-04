@@ -8,23 +8,23 @@ export const URGENCY = {
 } as const;
 
 // פלטת זהב-טורקיז (בהשראת "מלכת מצרים") — זהב עשיר + טורקיז זוהר
-export const TURQUOISE = '#38C4DC';
-export const TURQUOISE_LIGHT = '#8FE4F4';
-export const TURQUOISE_DARK = '#0F94AC';
+export const TURQUOISE = '#49B0D9';
+export const TURQUOISE_LIGHT = '#71B1CD';
+export const TURQUOISE_DARK = '#125272';
 // זהב מתכתי — גוונות ענבר-ברונזה עמוקים, לא צהוב שטוח
-export const GOLD = '#C9962B';
-export const GOLD_LIGHT = '#EDC967';
-export const GOLD_DARK = '#8A6414';
+export const GOLD = '#F2B13D';
+export const GOLD_LIGHT = '#FDEBCB';
+export const GOLD_DARK = '#BD8646';
 
 // גרדיאנט המבטא — זהב מתכתי עם ברק (כפתורים ראשיים, FAB).
 // חשוב: בלי מיקומי 0%/100% מפורשים — תוסף ה-RTL של stylis הופך אחוזים
 // בגרדיאנטים והופך את הכפתור לצבע אחיד.
 export const ACCENT_GRADIENT =
-  'linear-gradient(160deg, #F3D97E, #C9962B 45%, #8A6414)';
+  'linear-gradient(160deg, #FDEBCB, #F2B13D 45%, #BD8646)';
 export const ACCENT_GRADIENT_HOVER =
-  'linear-gradient(160deg, #e6c65f, #b98722 45%, #745310)';
+  'linear-gradient(160deg, #fcdcb0, #e0a02f 45%, #a87337)';
 // גרדיאנט טורקיז זוהר (טבעת התקדמות, הדגשות)
-export const TURQUOISE_GRADIENT = 'linear-gradient(150deg, #4FD7EE, #128FB0)';
+export const TURQUOISE_GRADIENT = 'linear-gradient(150deg, #4FB1D6, #125272)';
 
 const fontStack = `'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
 
@@ -131,6 +131,10 @@ export const buildTheme = (mode: ThemeMode): Theme =>
             color: '#241a04',
             fontWeight: 800,
             '&:hover': { background: ACCENT_GRADIENT_HOVER },
+            '&.Mui-disabled': {
+              background: 'rgba(255, 255, 255, 0.08)',
+              color: 'rgba(255, 255, 255, 0.3)',
+            },
           },
         },
       },

@@ -375,8 +375,8 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                     borderRadius: 4,
                     position: 'relative',
                     overflow: 'hidden',
-                    border: '1px solid rgba(56,196,220,0.25)',
-                    boxShadow: '0 8px 32px -12px rgba(56,196,220,0.35)',
+                    border: '1px solid rgba(73,176,217,0.25)',
+                    boxShadow: '0 8px 32px -12px rgba(73,176,217,0.35)',
                   }}
                 >
                   <Box sx={{
@@ -386,7 +386,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                     width: '120px',
                     height: '120px',
                     borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(56,196,220,0.15), transparent 70%)',
+                    background: 'radial-gradient(circle, rgba(73,176,217,0.15), transparent 70%)',
                     filter: 'blur(20px)',
                     pointerEvents: 'none',
                   }} />
@@ -420,13 +420,13 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                           transform="rotate(-90 70 70)"
                           style={{
                             transition: 'stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
-                            filter: 'drop-shadow(0 0 6px rgba(56,196,220,0.65))',
+                            filter: 'drop-shadow(0 0 6px rgba(73,176,217,0.65))',
                           }}
                         />
                         <defs>
                           <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#38C4DC" />
-                            <stop offset="100%" stopColor="#128FB0" />
+                            <stop offset="0%" stopColor="#49B0D9" />
+                            <stop offset="100%" stopColor="#125272" />
                           </linearGradient>
                         </defs>
                       </svg>
@@ -466,7 +466,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                           משימות פעילות
                         </Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 700, color: '#38C4DC' }}>
+                        <Typography variant="h6" sx={{ fontWeight: 700, color: '#49B0D9' }}>
                           {activeTodayCount}
                         </Typography>
                       </Box>
@@ -606,7 +606,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                             height: 8,
                             borderRadius: '50%',
                             bgcolor: isCurrentHour ? 'primary.main' : 'rgba(255,255,255,0.15)',
-                            border: isCurrentHour ? '2px solid rgba(56,196,220,0.3)' : 'none',
+                            border: isCurrentHour ? '2px solid rgba(73,176,217,0.3)' : 'none',
                             mt: 0.75,
                             zIndex: 1,
                           }} />
@@ -716,7 +716,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
             sx={{
               width: 60,
               height: 60,
-              boxShadow: '0 10px 30px -8px rgba(201,150,43,0.45)',
+              boxShadow: '0 10px 30px -8px rgba(242,177,61,0.45)',
             }}
             aria-label="הוסף משימה"
           >
@@ -846,7 +846,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
             icon={<InboxRoundedIcon />}
             value={counts.all}
             label="פעילות"
-            color="#38C4DC"
+            color="#49B0D9"
             onClick={() => setFilter('all')}
             active={filter === 'all'}
           />
@@ -854,7 +854,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
             icon={<TodayRoundedIcon />}
             value={counts.today}
             label="להיום"
-            color="#C9962B"
+            color="#F2B13D"
             onClick={() => setFilter('today')}
             active={filter === 'today'}
           />
@@ -1014,7 +1014,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
           sx={{
             width: 60,
             height: 60,
-            boxShadow: '0 10px 30px -8px rgba(201,150,43,0.45)',
+            boxShadow: '0 10px 30px -8px rgba(242,177,61,0.45)',
           }}
           aria-label="הוסף משימה"
         >
