@@ -24,6 +24,7 @@ const normalizeCall = (
   phone: raw.phone ?? '',
   scheduledTime: raw.scheduledTime ?? null,
   notes: raw.notes ?? '',
+  fault: raw.fault ?? '',
   status: (raw.status as ServiceCall['status']) ?? 'פתוח',
   order: typeof raw.order === 'number' ? raw.order : 0,
   ownerId: raw.ownerId,
