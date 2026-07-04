@@ -371,7 +371,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                 {/* Progress Ring Hero Card */}
                 <Card
                   sx={{
-                    p: 3,
+                    p: { xs: 2, sm: 3 },
                     borderRadius: 4,
                     position: 'relative',
                     overflow: 'hidden',
@@ -391,14 +391,18 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                     pointerEvents: 'none',
                   }} />
 
-                  <Stack spacing={2.5} alignItems="center">
-                    <Typography variant="h6" sx={{ fontWeight: 800, alignSelf: 'flex-start' }}>
-                      הפוקוס שלי היום
-                    </Typography>
-
-                    {/* SVG progress ring */}
-                    <Box sx={{ position: 'relative', width: 140, height: 140 }}>
-                      <svg width="140" height="140" viewBox="0 0 140 140">
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: { xs: 'row', sm: 'column' },
+                      alignItems: 'center',
+                      gap: { xs: 2.5, sm: 3 },
+                      width: '100%',
+                    }}
+                  >
+                    {/* SVG progress ring - scaled responsively */}
+                    <Box sx={{ position: 'relative', width: { xs: 90, sm: 140 }, height: { xs: 90, sm: 140 }, flexShrink: 0 }}>
+                      <svg width="100%" height="100%" viewBox="0 0 140 140" style={{ display: 'block' }}>
                         <circle
                           cx="70"
                           cy="70"
@@ -436,50 +440,58 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                         display: 'flex', flexDirection: 'column',
                         alignItems: 'center', justifyContent: 'center',
                       }}>
-                        <Typography variant="h4" sx={{ fontWeight: 900, lineHeight: 1 }}>
+                        <Typography sx={{ fontWeight: 900, lineHeight: 1, fontSize: { xs: '1.25rem', sm: '2.1rem' } }}>
                           {completionPercentage}%
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mt: 0.25 }}>
+                        <Typography color="text.secondary" sx={{ fontWeight: 600, mt: 0.1, fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
                           הושלם
                         </Typography>
                       </Box>
                     </Box>
 
-                    {/* Summary phrase */}
-                    <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', fontWeight: 500 }}>
-                      {totalTodayTasks > 0
-                        ? `${completedTodayCount} מתוך ${totalTodayTasks} משימות הושלמו היום`
-                        : 'אין משימות מוגדרות להיום'}
-                    </Typography>
-
-                    {/* Mini-Stats Grid */}
-                    <Box sx={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr 1fr',
-                      gap: 1.5,
-                      width: '100%',
-                      borderTop: '1px solid',
-                      borderColor: 'divider',
-                      pt: 2.5,
-                    }}>
-                      <Box>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                          משימות פעילות
+                    {/* Stats & Description - column format */}
+                    <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 2 }, width: '100%', alignItems: { xs: 'flex-start', sm: 'center' } }}>
+                      <Box sx={{ width: '100%', textAlign: { xs: 'right', sm: 'center' } }}>
+                        <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.25, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+                          הפוקוס שלי היום
                         </Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 700, color: '#00E0FF' }}>
-                          {activeTodayCount}
+                        <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500, fontSize: { xs: '0.78rem', sm: '0.875rem' } }}>
+                          {totalTodayTasks > 0
+                            ? `${completedTodayCount} מתוך ${totalTodayTasks} משימות הושלמו`
+                            : 'אין משימות להיום'}
                         </Typography>
                       </Box>
-                      <Box>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                          קריאות שירות
-                        </Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 700, color: '#4CB38A' }}>
-                          {completedCallsCount} / {calls.length}
-                        </Typography>
+
+                      {/* Mini-Stats Grid */}
+                      <Box sx={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: 1.5,
+                        width: '100%',
+                        borderTop: '1px solid',
+                        borderColor: 'divider',
+                        pt: { xs: 1, sm: 2 },
+                        textAlign: { xs: 'right', sm: 'center' }
+                      }}>
+                        <Box>
+                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
+                            משימות פעילות
+                          </Typography>
+                          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#00E0FF', lineHeight: 1.2 }}>
+                            {activeTodayCount}
+                          </Typography>
+                        </Box>
+                        <Box>
+                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
+                            קריאות שירות
+                          </Typography>
+                          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#4CB38A', lineHeight: 1.2 }}>
+                            {completedCallsCount} / {calls.length}
+                          </Typography>
+                        </Box>
                       </Box>
                     </Box>
-                  </Stack>
+                  </Box>
                 </Card>
 
                 {/* Unscheduled Today's Tasks list */}
