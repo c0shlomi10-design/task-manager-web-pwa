@@ -256,8 +256,8 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
         ...(cameraId
           ? { deviceId: { exact: cameraId } }
           : { facingMode: 'environment' }),
-        width: { ideal: 1920 },
-        height: { ideal: 1080 },
+        width: { ideal: 2560 },
+        height: { ideal: 1440 },
       };
 
       await scanner.start(
@@ -309,6 +309,35 @@ export const QRScannerDialog = ({ open, onClose, onDecoded }: Props) => {
         } catch {
           /* ignore */
         }
+        return;
+      }
+
+      // ---- כוונון ה-track אחרי ההפעלה: פוקוס רציף + זום ----
+      // זו הסיבה שהעלאת תמונה עובדת אבל סריקה חיה לא: אפליקציית המצלמה
+      // מפעילה אוטופוקוס רציף, אבל זרם getUserMedia באנדרואיד נפתח לרוב
+      // בלי פוקוס — וה-QR הצפוף מטושטש ממרחק קרוב. זום עדין מגדיל את
+      // המודולים בלי להתקרב פיזית (מה שהיה שובר שוב את הפוקוס).
+      try {
+        const caps = scanner.getRunningTrackCapabilities() as MediaTrackCapabilities & {
+          focusMode?: string[];
+          zoom?: { min: number; max: number; step: number };
+        };
+        const advanced: Record<string, unknown>[] = [];
+        if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+          advanced.push({ focusMode: 'continuous' });
+        }
+        if (caps.zoom && caps.zoom.max > 1) {
+          // זום מתון — מספיק כדי להגדיל את ה-QR, לא כל כך שיאבד יציבות
+          advanced.push({ zoom: Math.min(2, caps.zoom.max) });
+        }
+        if (advanced.length > 0) {
+          await scanner.applyVideoConstraints({
+            advanced,
+          } as MediaTrackConstraints);
+        }
+      } catch (e) {
+        // כוונון הוא best-effort — מצלמות ללא תמיכה ימשיכו כרגיל
+        console.warn('Track tuning (focus/zoom) failed:', e);
       }
     } catch (err) {
       let msg = 'לא ניתן לפתוח מצלמה';
