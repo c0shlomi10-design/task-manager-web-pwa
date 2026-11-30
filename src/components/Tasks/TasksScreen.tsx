@@ -1,5 +1,6 @@
 import {
   Box,
+  Chip,
   CircularProgress,
   Container,
   Fab,
@@ -15,6 +16,7 @@ import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
 import TodayRoundedIcon from '@mui/icons-material/TodayRounded';
 import PriorityHighRoundedIcon from '@mui/icons-material/PriorityHighRounded';
 import DoneAllRoundedIcon from '@mui/icons-material/DoneAllRounded';
+import SortRoundedIcon from '@mui/icons-material/SortRounded';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { useTasksStore } from '@/store/tasksStore';
@@ -33,10 +35,19 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { URGENCY } from '@/theme';
 import { urgencyRank } from '@/constants/urgency';
 import { useProjectsStore } from '@/store/projectsStore';
-import { embedMetaInDescription } from '@/utils/taskMeta';
+import {
+  compareTasksByDate,
+  compareTasksByUrgency,
+  embedMetaInDescription,
+  getLocalDateString,
+  isTaskForToday,
+} from '@/utils/taskMeta';
 import type { FilterType, Task, ThemeMode, ServiceCall } from '@/types';
 import { useNavigate } from 'react-router-dom';
 import { subscribeToPush } from '@/api/push';
+
+type SortMode = 'date' | 'urgency';
+const SORT_STORAGE_KEY = 'tm_tasks_sort_mode';
 
 interface Props {
   themeMode: ThemeMode;
@@ -91,6 +102,26 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
   } = useReminderEngine();
 
   const [nowTime, setNowTime] = useState(new Date());
+  const [sortBy, setSortBy] = useState<SortMode>(() => {
+    try {
+      const saved = localStorage.getItem(SORT_STORAGE_KEY);
+      return saved === 'urgency' ? 'urgency' : 'date';
+    } catch {
+      return 'date';
+    }
+  });
+
+  const handleToggleSort = () => {
+    setSortBy((prev) => {
+      const next: SortMode = prev === 'date' ? 'urgency' : 'date';
+      try {
+        localStorage.setItem(SORT_STORAGE_KEY, next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -98,6 +129,12 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
     }, 60000);
     return () => clearInterval(timer);
   }, []);
+
+  const todayKey = getLocalDateString(nowTime);
+  const todayDate = useMemo(() => {
+    const [y, m, d] = todayKey.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }, [todayKey]);
 
   useEffect(() => {
     initFromCache();
@@ -117,12 +154,12 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
   const counts = useMemo<Record<FilterType, number>>(
     () => ({
       all: tasks.filter((t) => t.status === 'active').length,
-      today: tasks.filter((t) => t.status === 'active' && t.isToday).length,
+      today: tasks.filter((t) => t.status === 'active' && isTaskForToday(t, todayDate)).length,
       urgent: tasks.filter((t) => t.status === 'active' && t.urgency === 'urgent')
         .length,
       done: tasks.filter((t) => t.status === 'done').length,
     }),
-    [tasks],
+    [tasks, todayDate],
   );
 
   // Build a tree of top-level + subtasks
@@ -132,7 +169,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
         case 'all':
           return t.status === 'active';
         case 'today':
-          return t.status === 'active' && t.isToday;
+          return t.status === 'active' && isTaskForToday(t, todayDate);
         case 'urgent':
           return t.status === 'active' && t.urgency === 'urgent';
         case 'done':
@@ -142,21 +179,17 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
 
     const roots = tasks.filter((t) => !t.parentId && matchesFilter(t));
     return [...roots].sort((a, b) => {
-      // For active filters: urgency first, then isToday, then createdAt desc
       // For done: completedAt desc
       if (filter === 'done') {
         const ac = a.completedAt ?? a.createdAt ?? '';
         const bc = b.completedAt ?? b.createdAt ?? '';
         return bc.localeCompare(ac);
       }
-      const ur = urgencyRank(a.urgency) - urgencyRank(b.urgency);
-      if (ur !== 0) return ur;
-      if (a.isToday !== b.isToday) return a.isToday ? -1 : 1;
-      const ac = a.createdAt ?? '';
-      const bc = b.createdAt ?? '';
-      return bc.localeCompare(ac);
+      return sortBy === 'date'
+        ? compareTasksByDate(a, b, todayDate)
+        : compareTasksByUrgency(a, b, todayDate);
     });
-  }, [tasks, filter]);
+  }, [tasks, filter, sortBy, todayDate]);
 
   const subtasksOf = (parentId: string): Task[] =>
     tasks
@@ -265,8 +298,8 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
   const hours = useMemo(() => Array.from({ length: 13 }, (_, i) => i + 8), []);
 
   const todayTasks = useMemo(() => {
-    return tasks.filter(t => t.isToday);
-  }, [tasks]);
+    return tasks.filter((t) => isTaskForToday(t, todayDate));
+  }, [tasks, todayDate]);
 
   const activeTodayTasks = useMemo(() => {
     return todayTasks.filter(t => t.status === 'active');
@@ -282,14 +315,18 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
   const completionPercentage = totalTodayTasks > 0 ? Math.round((completedTodayCount / totalTodayTasks) * 100) : 0;
 
   const unscheduledTasks = useMemo(() => {
-    return todayTasks.filter(t => !t.reminder?.enabled || !t.reminder?.time);
-  }, [todayTasks]);
+    return todayTasks
+      .filter((t) => !t.reminder?.enabled || !t.reminder?.time)
+      .sort((a, b) => compareTasksByDate(a, b, todayDate));
+  }, [todayTasks, todayDate]);
 
-  // משימות פעילות שלא סומנו "להיום" — מוצגות בטאב היום כדי שלא "ייעלמו",
+  // משימות פעילות שאינן להיום — מוצגות בטאב היום לפי סדר התאריך כדי שלא "ייעלמו",
   // עם כוכב להוספה מהירה ליום הנוכחי.
   const otherActiveTasks = useMemo(() => {
-    return tasks.filter(t => t.status === 'active' && !t.isToday);
-  }, [tasks]);
+    return tasks
+      .filter((t) => t.status === 'active' && !isTaskForToday(t, todayDate))
+      .sort((a, b) => compareTasksByDate(a, b, todayDate));
+  }, [tasks, todayDate]);
 
   const scheduledTasks = useMemo(() => {
     return todayTasks.filter(t => t.reminder?.enabled && t.reminder?.time);
@@ -888,10 +925,36 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
           />
         </Stack>
 
-        {/* Filters */}
-        <Box sx={{ mb: 2 }}>
-          <FilterChips current={filter} onChange={setFilter} counts={counts} />
-        </Box>
+        {/* Filters & Sort */}
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          spacing={1}
+          sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1 }}
+        >
+          <Box sx={{ minWidth: 0, flex: '1 1 auto' }}>
+            <FilterChips current={filter} onChange={setFilter} counts={counts} />
+          </Box>
+          {filter !== 'done' && (
+            <Tooltip title="החלף סדר מיון">
+              <Chip
+                icon={<SortRoundedIcon sx={{ fontSize: 16 }} />}
+                label={sortBy === 'date' ? 'מיון: תאריך' : 'מיון: דחיפות'}
+                onClick={handleToggleSort}
+                variant="outlined"
+                color="primary"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '0.82rem',
+                  height: 34,
+                  mb: 1,
+                  flexShrink: 0,
+                }}
+              />
+            </Tooltip>
+          )}
+        </Stack>
 
         {/* Error (not cache fallback) */}
         {error && !fromCache && (

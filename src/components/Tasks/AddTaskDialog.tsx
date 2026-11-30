@@ -31,7 +31,11 @@ import { useProjectsStore } from '@/store/projectsStore';
 import { ManageProjectsDialog } from './ManageProjectsDialog';
 import { URGENCY_LABELS_HE } from '@/constants/urgency';
 import type { Reminder, Task, TaskCreate, Urgency } from '@/types';
-import { splitDescriptionAndMeta, embedMetaInDescription } from '@/utils/taskMeta';
+import {
+  splitDescriptionAndMeta,
+  embedMetaInDescription,
+  getLocalDateString,
+} from '@/utils/taskMeta';
 
 const WEEKDAYS = [
   { label: "א'", value: 0, full: 'ראשון' },
@@ -42,13 +46,6 @@ const WEEKDAYS = [
   { label: "ו'", value: 5, full: 'שישי' },
   { label: "ש'", value: 6, full: 'שבת' },
 ];
-
-const getLocalDateString = (d: Date = new Date()) => {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
 
 interface Props {
   open: boolean;
@@ -463,7 +460,13 @@ export const AddTaskDialog = ({
                     label="תאריך התראה"
                     type="date"
                     value={reminderDate}
-                    onChange={(e) => setReminderDate(e.target.value)}
+                    onChange={(e) => {
+                      const nextDate = e.target.value;
+                      setReminderDate(nextDate);
+                      if (!isEdit && nextDate && nextDate !== getLocalDateString()) {
+                        setIsToday(false);
+                      }
+                    }}
                     disabled={submitting}
                     fullWidth
                     InputLabelProps={{ shrink: true }}

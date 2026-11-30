@@ -18,7 +18,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import { URGENCY } from '@/theme';
 import { URGENCY_LABELS_HE } from '@/constants/urgency';
-import { splitDescriptionAndMeta } from '@/utils/taskMeta';
+import { getLocalDateString, splitDescriptionAndMeta } from '@/utils/taskMeta';
 import type { Task } from '@/types';
 
 
@@ -154,8 +154,13 @@ export const TaskCard = ({
                 if (meta?.date) {
                   const parts = meta.date.split('-');
                   const formattedDate = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : meta.date;
-                  label = `${formattedDate} ב-${task.reminder.time}`;
-                  tooltip = `התראה בתאריך ${formattedDate} בשעה ${task.reminder.time}`;
+                  const isDateToday = meta.date === getLocalDateString();
+                  label = isDateToday
+                    ? `היום ב-${task.reminder.time}`
+                    : `${formattedDate} ב-${task.reminder.time}`;
+                  tooltip = isDateToday
+                    ? `התראה היום (${formattedDate}) בשעה ${task.reminder.time}`
+                    : `התראה בתאריך ${formattedDate} בשעה ${task.reminder.time}`;
                 } else if (meta?.daysOfWeek && meta.daysOfWeek.length > 0) {
                   const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
                   const selectedDays = meta.daysOfWeek.map((d) => dayNames[d]).join(', ');
