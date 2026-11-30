@@ -391,7 +391,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
         />
         <AppNav />
 
-        <Container maxWidth="md" sx={{ py: 3, px: { xs: 2, sm: 3 } }}>
+        <Container maxWidth="md" sx={{ py: { xs: 2, sm: 3 }, px: { xs: 1.5, sm: 3 } }}>
           {showFullLoading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
               <CircularProgress />
@@ -399,12 +399,12 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
           ) : (
             <Box sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '340px 1fr' },
-              gap: 3,
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '340px minmax(0, 1fr)' },
+              gap: { xs: 2, sm: 3 },
               alignItems: 'start',
             }}>
               {/* Column 1: Progress ring, Stats, Unscheduled Tasks */}
-              <Stack spacing={3}>
+              <Stack spacing={{ xs: 2, sm: 3 }} sx={{ minWidth: 0 }}>
                 {/* Progress Ring Hero Card */}
                 <Card
                   sx={{
@@ -532,7 +532,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                 </Card>
 
                 {/* Unscheduled Today's Tasks list */}
-                <Card sx={{ p: 2.5, borderRadius: 4 }}>
+                <Card sx={{ p: { xs: 1.75, sm: 2.5 }, borderRadius: 4, minWidth: 0 }}>
                   <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <span>📋</span> משימות ללא שעה ({unscheduledTasks.length})
                   </Typography>
@@ -558,7 +558,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
 
                 {/* Other active tasks — not marked for today */}
                 {otherActiveTasks.length > 0 && (
-                  <Card sx={{ p: 2.5, borderRadius: 4 }}>
+                  <Card sx={{ p: { xs: 1.75, sm: 2.5 }, borderRadius: 4, minWidth: 0 }}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
                       <span>🗂️</span> עוד משימות פעילות ({otherActiveTasks.length})
                     </Typography>
@@ -582,7 +582,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
               </Stack>
 
               {/* Column 2: Timeline "סדר היום" */}
-              <Card sx={{ p: { xs: 2, sm: 3 }, borderRadius: 4 }}>
+              <Card sx={{ p: { xs: 1.75, sm: 3 }, borderRadius: 4, minWidth: 0 }}>
                 <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>
                   📅 סדר היום שלי
                 </Typography>
@@ -604,7 +604,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                         sx={{
                           position: 'relative',
                           display: 'flex',
-                          gap: 3,
+                          gap: { xs: 1.5, sm: 3 },
                           minHeight: hasItems ? 90 : 48,
                         }}
                       >
@@ -672,7 +672,7 @@ export const TasksScreen = ({ themeMode, onToggleTheme, todayFocusOnly = false }
                         </Stack>
 
                         {/* Content Area for scheduled cards */}
-                        <Box sx={{ flex: 1, pb: 2, mt: 1 }}>
+                        <Box sx={{ flex: 1, minWidth: 0, pb: 2, mt: 1 }}>
                           {hasItems ? (
                             <Stack spacing={1.5}>
                               {hourItems.calls.map(call => (

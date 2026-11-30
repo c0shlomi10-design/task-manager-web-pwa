@@ -1,7 +1,6 @@
 import {
   BottomNavigation,
   BottomNavigationAction,
-  Box,
   Paper,
   useMediaQuery,
 } from '@mui/material';
@@ -83,8 +82,6 @@ export const AppNav = () => {
           />
         </BottomNavigation>
       </Paper>
-      {/* Spacer to keep content above the bottom nav */}
-      <Box sx={{ height: 64 }} />
     </>
   );
 };

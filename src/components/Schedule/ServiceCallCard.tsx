@@ -133,7 +133,7 @@ export const ServiceCallCard = ({
                     fontSize="small"
                     sx={{ color: 'text.secondary' }}
                   />
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="text.secondary" sx={{ wordBreak: 'break-word' }}>
                     {call.address}
                   </Typography>
                 </Stack>
