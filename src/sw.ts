@@ -60,11 +60,14 @@ self.addEventListener('push', (event) => {
     payload = { title: event.data.text() || 'תזכורת' };
   }
 
+  const scopeUrl = self.registration.scope;
+  const defaultIcon = new URL('pwa-192x192.png', scopeUrl).href;
+
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body ?? '',
-      icon: payload.icon ?? '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
+      icon: payload.icon ?? defaultIcon,
+      badge: defaultIcon,
       tag: payload.tag ?? 'reminder',
       dir: 'rtl',
       lang: 'he',
@@ -75,18 +78,21 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data as { url?: string })?.url ?? '/';
+  const rawUrl = (event.notification.data as { url?: string })?.url;
+  const targetUrl = rawUrl
+    ? new URL(rawUrl.replace(/^\//, ''), self.registration.scope).href
+    : self.registration.scope;
 
   event.waitUntil(
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })
       .then((windowClients) => {
         for (const client of windowClients) {
-          if (new URL(client.url).pathname === url && 'focus' in client) {
+          if (client.url.startsWith(self.registration.scope) && 'focus' in client) {
             return client.focus();
           }
         }
-        return self.clients.openWindow(url);
+        return self.clients.openWindow(targetUrl);
       }),
   );
 });

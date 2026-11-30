@@ -14,7 +14,7 @@ if (!container) {
 createRoot(container).render(
   <StrictMode>
     <CacheProvider value={rtlCache}>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <App />
       </BrowserRouter>
     </CacheProvider>

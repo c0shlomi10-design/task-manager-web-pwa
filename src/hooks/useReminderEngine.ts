@@ -156,7 +156,7 @@ export const useReminderEngine = (): UseReminderEngineResult => {
           try {
             new Notification(task.title, {
               body: `התראה${task.project ? ` - ${task.project}` : ''}`,
-              icon: '/pwa-192x192.png',
+              icon: `${import.meta.env.BASE_URL}pwa-192x192.png`,
               tag: `reminder-${task.id}`,
             });
           } catch {
